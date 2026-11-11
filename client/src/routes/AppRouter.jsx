@@ -6,6 +6,9 @@ import CoursesPage       from "../features/dashboard/pages/CoursesPage";
 import CourseDetailPage  from "../features/dashboard/pages/CourseDetailPage";
 import ProfilePage       from "../features/profile/pages/ProfilePage";
 import OverviewPage      from "../features/dashboard/pages/OverviewPage";
+import ToolsPage         from "../features/dashboard/pages/ToolsPage";
+import JobProfilesPage   from "../features/dashboard/pages/JobProfilesPage";
+import InterviewsPage    from "../features/dashboard/pages/InterviewsPage";
 import ProtectedRoute    from "./ProtectedRoute";
 
 /* Inline placeholder — no extra files needed */
@@ -31,15 +34,15 @@ export default function AppRouter() {
             </ProtectedRoute>
           }
         >
-          <Route index            element={<HomePage />} />
-          <Route path="overview"  element={<OverviewPage />} />
-          <Route path="courses"              element={<CoursesPage />} />
-          <Route path="courses/:courseId"    element={<CourseDetailPage />} />
-          <Route path="market"    element={<Placeholder label="Market" />} />
-          <Route path="wallet"    element={<Placeholder label="Wallet" />} />
-          <Route path="history"   element={<Placeholder label="History" />} />
-          <Route path="settings"  element={<Placeholder label="Settings" />} />
-          <Route path="profile"   element={<ProfilePage />} />
+          <Route index                        element={<HomePage />} />
+          <Route path="overview"              element={<OverviewPage />} />
+          <Route path="courses"               element={<CoursesPage />} />
+          <Route path="courses/:courseId"     element={<CourseDetailPage />} />
+          <Route path="market"                element={<ToolsPage />} />
+          <Route path="wallet"                element={<JobProfilesPage />} />
+          <Route path="history"               element={<InterviewsPage />} />
+          <Route path="settings"              element={<Placeholder label="Settings" />} />
+          <Route path="profile"               element={<ProfilePage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/auth" replace />} />

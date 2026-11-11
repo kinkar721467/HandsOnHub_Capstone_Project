@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
-import { Outlet }              from "react-router-dom";
-import Sidebar                 from "../components/Sidebar";
-import Navbar                  from "../components/Navbar";
+import { Outlet } from "react-router-dom";
+import Sidebar from "../components/Sidebar";
+import Navbar from "../components/Navbar";
 
 export default function DashboardLayout() {
   // Desktop: expanded/collapsed
   const [sidebarOpen, setSidebarOpen] = useState(true);
   // Mobile: drawer open/closed
-  const [mobileOpen, setMobileOpen]   = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   // Close mobile drawer on route change (resize safety)
   useEffect(() => {

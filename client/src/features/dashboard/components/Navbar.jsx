@@ -3,14 +3,14 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/hooks/useAuth";
 
 const PAGE_TITLES = {
-  "/dashboard":          "Home",
+  "/dashboard": "Home",
   "/dashboard/overview": "Dashboard",
-  "/dashboard/courses":  "Courses",
-  "/dashboard/market":   "Market",
-  "/dashboard/wallet":   "Wallet",
-  "/dashboard/history":  "History",
+  "/dashboard/courses": "Courses",
+  "/dashboard/market": "Tools",
+  "/dashboard/wallet": "Job Profiles",
+  "/dashboard/history": "Interviews",
   "/dashboard/settings": "Settings",
-  "/dashboard/profile":  "Profile",
+  "/dashboard/profile": "Profile",
 };
 
 function NotificationBell() {
@@ -34,9 +34,9 @@ function NotificationBell() {
 
 export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSidebarToggle }) {
   const { user, logout } = useAuth();
-  const location  = useLocation();
-  const navigate  = useNavigate();
-  const [search, setSearch]         = useState("");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [search, setSearch] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   const avatarRef = useRef(null);
 
@@ -83,9 +83,9 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
     <header
       className="flex items-center h-[68px] px-4 sm:px-6 flex-shrink-0 gap-3"
       style={{
-        background:     "rgba(22,13,46,0.8)",
+        background: "rgba(22,13,46,0.8)",
         backdropFilter: "blur(20px)",
-        borderBottom:   "1px solid rgba(255,255,255,0.05)",
+        borderBottom: "1px solid rgba(255,255,255,0.05)",
       }}
     >
       {/* ── Mobile hamburger ─────────────────────────────── */}
@@ -98,13 +98,13 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
       >
         {mobileOpen ? (
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         ) : (
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-            <line x1="3" y1="6" x2="21" y2="6"/>
-            <line x1="3" y1="12" x2="21" y2="12"/>
-            <line x1="3" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
           </svg>
         )}
       </button>
@@ -122,9 +122,9 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
           stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
           style={{ transform: sidebarOpen ? "rotate(0deg)" : "rotate(180deg)", transition: "transform 0.28s cubic-bezier(0.4,0,0.2,1)" }}
         >
-          <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" ry="4.5"/>
-          <line x1="8.5" y1="2.5" x2="8.5" y2="21.5"/>
-          <polyline points="14.5 9 11.5 12 14.5 15"/>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" ry="4.5" />
+          <line x1="8.5" y1="2.5" x2="8.5" y2="21.5" />
+          <polyline points="14.5 9 11.5 12 14.5 15" />
         </svg>
       </button>
 
@@ -146,7 +146,7 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
           </span>
         </div>
@@ -188,8 +188,8 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
                     to: "/dashboard/profile",
                     icon: (
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
                       </svg>
                     ),
                   },
@@ -198,8 +198,8 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
                     to: "/dashboard/profile?tab=account",
                     icon: (
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-2.59-1.21l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-2.59-1.21l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                       </svg>
                     ),
                   },
@@ -225,9 +225,9 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
                 style={{ color: "rgba(239,68,68,0.8)" }}
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                  <polyline points="16 17 21 12 16 7"/>
-                  <line x1="21" y1="12" x2="9" y2="12"/>
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
                 </svg>
                 Sign out
               </button>
