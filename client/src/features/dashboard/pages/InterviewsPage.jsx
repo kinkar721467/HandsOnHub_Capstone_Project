@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useAuth } from "../../auth/hooks/useAuth";
+import { startInterview, answerInterview, finishInterview, getInterview, listInterviews } from "../api/interview.api";
 
 /* ═══════════════════════════════════════════════════════════════
    DESIGN TOKENS
@@ -74,51 +74,6 @@ const DIFFICULTIES = [
   { id:"hard",   label:"Hard",   color: C.red   },
 ];
 
-const PAST_INTERVIEWS = [
-  { id:1, role:"Full Stack SDE II",        company:"Google",    type:"Technical",    score:82, date:"2 days ago",  duration:"38 min", feedback:"Strong in React. Improve DP patterns.", starred:true  },
-  { id:2, role:"System Design Round",      company:"Amazon",    type:"System Design",score:74, date:"5 days ago",  duration:"45 min", feedback:"Good high-level. Dive deeper into DB sharding.", starred:false },
-  { id:3, role:"HR Screening",             company:"Microsoft", type:"HR",           score:91, date:"1 week ago",  duration:"22 min", feedback:"Excellent communication and STAR answers.", starred:true  },
-  { id:4, role:"Backend Engineer Round 2", company:"Razorpay",  type:"Technical",    score:68, date:"2 weeks ago", duration:"52 min", feedback:"Revise tree traversal and graph algorithms.", starred:false },
-  { id:5, role:"Behavioral Round",         company:"Flipkart",  type:"HR",           score:88, date:"3 weeks ago", duration:"30 min", feedback:"Great examples. Work on conflict resolution stories.", starred:false },
-];
-
-const AI_QUESTIONS = {
-  technical: [
-    "Tell me about yourself and your technical background.",
-    "Explain the difference between SQL and NoSQL databases. When would you use each?",
-    "What is the time complexity of your approach? Can you optimize it further?",
-    "Describe a challenging bug you encountered and how you resolved it.",
-    "Walk me through how React's reconciliation algorithm works.",
-    "How would you handle authentication and authorization in a REST API?",
-    "What design patterns have you used in production projects?",
-  ],
-  system: [
-    "Design a URL shortening service like bit.ly.",
-    "How would you design Twitter's feed system to handle millions of users?",
-    "Explain CAP theorem and how it applies to distributed systems.",
-    "Design a rate limiting system for an API gateway.",
-    "How would you scale a monolith to microservices?",
-  ],
-  hr: [
-    "Tell me about yourself and your career goals.",
-    "Describe a situation where you had a conflict with a teammate. How did you resolve it?",
-    "What's your biggest professional achievement so far?",
-    "Where do you see yourself in 5 years?",
-    "Why do you want to join our company specifically?",
-    "Tell me about a time you had to learn something quickly under pressure.",
-  ],
-  mock: [
-    "Start with a brief introduction — name, college, and projects.",
-    "Given an array of integers, find two numbers that add to a target sum.",
-    "Now design the system architecture for a food delivery platform.",
-    "Walk me through a challenging project — what went wrong and how you fixed it.",
-    "What questions do you have for us?",
-  ],
-};
-
-/* ═══════════════════════════════════════════════════════════════
-   PRIMITIVES
-═══════════════════════════════════════════════════════════════ */
 function Card({ children, className = "", style = {} }) {
   return (
     <div className={`rounded-2xl ${className}`}
@@ -208,308 +163,70 @@ function Waveform({ active, color = "rgba(255,255,255,0.7)" }) {
 /* ═══════════════════════════════════════════════════════════════
    ACTIVE INTERVIEW ROOM
 ═══════════════════════════════════════════════════════════════ */
-function InterviewRoom({ config, onEnd }) {
-  const { user } = useAuth();
-  const [seconds,   setSeconds]   = useState(0);
-  const [muted,     setMuted]     = useState(false);
-  const [speaker,   setSpeaker]   = useState(true);
-  const [aiTalking, setAiTalking] = useState(true);
-  const [userTalking,setUserTalking]=useState(false);
-  const [messages,  setMessages]  = useState([]);
-  const [qIdx,      setQIdx]      = useState(0);
-  const [inputMsg,  setInputMsg]  = useState("");
-  const [phase,     setPhase]     = useState("ai"); // ai | user | thinking
+function InterviewRoom({ session, setSession, onEnd }) {
+  const [answer, setAnswer] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const lock = useRef(false);
   const chatRef = useRef(null);
-  const timerRef = useRef(null);
+  const completed = session.status === "completed";
+  const scored = session.turns.filter(t => Number.isInteger(t.score));
+  useEffect(() => { if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight; }, [session]);
 
-  const questions = AI_QUESTIONS[config.type] ?? AI_QUESTIONS.technical;
-  const userName  = user?.username ?? "Candidate";
-
-  /* Timer */
-  useEffect(() => {
-    timerRef.current = setInterval(() => setSeconds(s => s + 1), 1000);
-    return () => clearInterval(timerRef.current);
-  }, []);
-
-  const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-
-  /* Initial AI greeting */
-  useEffect(() => {
-    const greeting = `Hello ${userName}! I'm Isha, your AI interviewer today. We'll be doing a ${config.typeLabel} interview${config.company ? ` for a ${config.company} role` : ""}. Are you ready to begin?`;
-    setTimeout(() => {
-      setMessages([{ from: "ai", text: greeting, time: fmt(0) }]);
-      setAiTalking(false);
-      setPhase("user");
-    }, 1200);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  /* Auto-scroll chat */
-  useEffect(() => {
-    if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
-  }, [messages]);
-
-  const handleUserReply = useCallback((text = inputMsg.trim()) => {
-    if (!text) return;
-    setInputMsg("");
-    setPhase("thinking");
-    setUserTalking(true);
-
-    setMessages(m => [...m, { from: "user", text, time: fmt(seconds) }]);
-
-    setTimeout(() => {
-      setUserTalking(false);
-      setAiTalking(true);
-      const nextQ = questions[qIdx % questions.length];
-      setTimeout(() => {
-        setMessages(m => [...m, { from: "ai", text: nextQ, time: fmt(seconds) }]);
-        setAiTalking(false);
-        setQIdx(i => i + 1);
-        setPhase("user");
-      }, 1800);
-    }, 800);
-  }, [inputMsg, seconds, questions, qIdx]);
-
-  const quickReplies = ["Yes, I'm ready!", "Could you repeat the question?", "Let me think for a moment…", "I'd like to clarify something."];
-
+  async function perform(action, clear = false) {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setError("");
+    try { setSession(await action()); if (clear) setAnswer(""); }
+    catch (e) { setError(e.response?.data?.message || "Request failed. Please try again."); }
+    finally { lock.current = false; setBusy(false); }
+  }
+  const submit = e => {
+    e.preventDefault();
+    if (answer.trim() && !completed) perform(() => answerInterview(session._id, answer.trim(), session.turns.length - 1), true);
+  };
   return (
     <div className="flex flex-col gap-4">
-      {/* Top bar */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <button onClick={onEnd} className="flex items-center gap-1.5 transition-opacity hover:opacity-70"
-          style={{ color: C.muted, fontSize: 13 }}>
-          <Ic.Back/> End Interview
-        </button>
-        <div style={{ flex: 1 }}/>
-        <div className="flex items-center gap-2">
-          <Badge label={config.typeLabel} color={C.accentText} bg={C.accentGlow} border="rgba(124,58,237,0.25)"/>
-          {config.company && <Badge label={config.company} color={C.muted} bg="rgba(255,255,255,0.05)" border={C.border}/>}
-          <Badge label={config.difficulty} color={config.diffColor ?? C.amber} bg={`${config.diffColor ?? C.amber}12`} border={`${config.diffColor ?? C.amber}25`}/>
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 style={{color:C.text,fontSize:22,fontWeight:800}}>Isha · AI Mock Interview</h2>
+        <Badge label={session.type} color={C.accentText} bg={C.accentGlow} border={C.border}/>
+        <Badge label={session.difficulty} color={C.amber} bg={C.amberBg} border={C.border}/>
+        {session.company && <span style={{color:C.muted}}>{session.company}</span>}
+      </div>
+      <p style={{color:C.muted,fontSize:13}}>Text-based practice · AI feedback is approximate, not an employer assessment. Answers are sent to the configured AI provider; avoid personal or confidential information.</p>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <Card className="p-5">
+          <div className="flex flex-col gap-3">
+            <h3 style={{color:C.text,fontWeight:700}}>Session progress</h3>
+            <p style={{color:C.muted}}>Answered {scored.length} / 5 questions</p>
+            <div className="h-2 rounded bg-white/10"><div className="h-2 rounded" style={{width:(scored.length/5*100)+"%",background:C.accent}}/></div>
+            <p style={{color:C.text,fontSize:24,fontWeight:800}}>{session.score == null ? "Not scored" : session.score + "/100"}</p>
+            <p style={{color:C.muted,fontSize:12}}>Average of evaluated answers</p>
+            {!completed && <Btn variant="subtle" disabled={busy} onClick={()=>perform(()=>finishInterview(session._id))}>Finish interview</Btn>}
+            <Btn variant="subtle" disabled={busy} onClick={()=>perform(()=>getInterview(session._id))}>Reload saved session</Btn>
+            <Btn variant="subtle" disabled={busy} onClick={onEnd}>{completed ? "Back to history" : "Save & exit"}</Btn>
+          </div>
+        </Card>
+        <div className="lg:col-span-2 flex flex-col gap-3">
+          <Card className="p-5">
+            <div ref={chatRef} className="flex flex-col gap-4 overflow-y-auto" style={{maxHeight:500}}>
+              {session.turns.map((turn,i)=><div key={i} className="flex flex-col gap-2">
+                <div className="rounded-xl p-3" style={{background:C.accentGlow,color:C.text}}><strong>Question {i+1}</strong><p className="mt-1 whitespace-pre-wrap">{turn.question}</p></div>
+                {turn.answer && <div className="rounded-xl p-3 bg-white/5" style={{color:C.text}}><strong>Your answer</strong><p className="mt-1 whitespace-pre-wrap">{turn.answer}</p></div>}
+                {Number.isInteger(turn.score) && <div className="rounded-xl p-3" style={{background:C.greenBg,color:C.text}}>
+                  <strong>AI feedback · {turn.score}/100</strong><p className="mt-1 whitespace-pre-wrap">{turn.feedback}</p><p className="mt-2 whitespace-pre-wrap"><strong>Improve:</strong> {turn.improvement}</p>
+                </div>}
+              </div>)}
+            </div>
+            {error && <p role="alert" className="mt-3" style={{color:C.red}}>{error}</p>}
+            {completed ? <p className="mt-4" style={{color:C.green,fontWeight:700}}>Interview completed. Review your feedback above.</p> :
+              <form onSubmit={submit} className="mt-4 flex flex-col gap-2">
+                <textarea value={answer} onChange={e=>setAnswer(e.target.value)} maxLength={4000} disabled={busy} rows={5} placeholder="Type your answer…" className="rounded-xl bg-white/5 border border-white/10 p-3 text-white" aria-label="Interview answer"/>
+                <p style={{color:C.muted,fontSize:12}}>{answer.length}/4000 characters</p>
+                <button type="submit" disabled={busy || !answer.trim()} className="rounded-xl p-3 font-semibold disabled:opacity-40" style={{background:C.accent,color:"#fff"}}>{busy?"Processing…":"Submit answer"}</button>
+              </form>}
+          </Card>
         </div>
       </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4" style={{ minHeight: 560 }}>
-
-        {/* ── LEFT: AI Interviewer card ─────────────────────────── */}
-        <div className="lg:col-span-2 flex flex-col gap-4">
-          <div className="rounded-2xl p-6 flex flex-col items-center text-center relative overflow-hidden"
-            style={{ background: "linear-gradient(160deg,rgba(255,255,255,0.06) 0%,rgba(255,255,255,0.03) 100%)",
-              border: `1px solid ${aiTalking ? "rgba(255,255,255,0.3)" : C.border}`,
-              boxShadow: aiTalking ? "0 0 32px rgba(255,255,255,0.08)" : "none",
-              transition: "all 0.3s ease", flex: 1 }}>
-
-            {/* Glow ring when AI talks */}
-            {aiTalking && (
-              <div style={{ position:"absolute", top:0, left:0, right:0, bottom:0, borderRadius:16, pointerEvents:"none",
-                background:"radial-gradient(ellipse at 50% 0%,rgba(255,255,255,0.06),transparent 70%)" }}/>
-            )}
-
-            {/* Company tag */}
-            <p style={{ color: C.muted, fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-              {config.typeLabel} Interview{config.company ? ` at ${config.company}` : ""}
-            </p>
-            <p style={{ color: C.faint, fontSize: 11, marginBottom: 20 }}>Practice session with Isha (AI)</p>
-
-            {/* Avatar */}
-            <div className="relative mb-5">
-              <div className="rounded-full flex items-center justify-center"
-                style={{ width: 90, height: 90,
-                  background: "linear-gradient(135deg,rgba(255,255,255,0.1),rgba(255,255,255,0.05))",
-                  border: `3px solid ${aiTalking ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.15)"}`,
-                  boxShadow: aiTalking ? "0 0 24px rgba(255,255,255,0.15)" : "none",
-                  transition: "all 0.3s ease" }}>
-                <Ic.Bot/>
-              </div>
-              {/* Speaking indicator */}
-              {aiTalking && (
-                <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center"
-                  style={{ background: C.green, border: "2px solid #0f0f0f" }}>
-                  <div style={{ width:6, height:6, borderRadius:"50%", background:"#fff", animation:"pulse 1s ease infinite" }}/>
-                </span>
-              )}
-            </div>
-
-            {/* Name */}
-            <h3 style={{ color: C.text, fontWeight: 800, fontSize: 17, marginBottom: 2 }}>Isha</h3>
-            <p style={{ color: C.muted, fontSize: 12, marginBottom: 20 }}>AI Interviewer · HandsOnHub</p>
-
-            {/* Waveform */}
-            <div className="w-full px-4 mb-4">
-              <Waveform active={aiTalking} color={C.accentLight}/>
-            </div>
-
-            {/* Timer */}
-            <p style={{ color: C.faint, fontSize: 13, fontFamily:"monospace", letterSpacing: "0.1em" }}>
-              {fmt(seconds)}
-            </p>
-
-            {/* Controls */}
-            <div className="flex items-center gap-4 mt-6">
-              <div className="flex flex-col items-center gap-1">
-                <button onClick={() => setMuted(m => !m)}
-                  className="w-11 h-11 rounded-full flex items-center justify-center transition-all hover:scale-105"
-                  style={{ background: muted ? C.redBg : "rgba(255,255,255,0.08)",
-                    border: `1px solid ${muted ? C.redBorder : C.border}`,
-                    color: muted ? C.red : C.muted }}>
-                  {muted ? <Ic.MicOff/> : <Ic.Mic/>}
-                </button>
-                <span style={{ color: C.faint, fontSize: 10 }}>{muted ? "Unmute" : "Mute"}</span>
-              </div>
-
-              <div className="flex flex-col items-center gap-1">
-                <button onClick={onEnd}
-                  className="w-14 h-14 rounded-full flex items-center justify-center transition-all hover:scale-105"
-                  style={{ background: C.red, boxShadow: "0 4px 20px rgba(248,113,113,0.4)" }}>
-                  <Ic.Phone/>
-                </button>
-                <span style={{ color: C.faint, fontSize: 10 }}>End Call</span>
-              </div>
-
-              <div className="flex flex-col items-center gap-1">
-                <button onClick={() => setSpeaker(s => !s)}
-                  className="w-11 h-11 rounded-full flex items-center justify-center transition-all hover:scale-105"
-                  style={{ background: "rgba(255,255,255,0.08)", border: `1px solid ${C.border}`,
-                    color: speaker ? C.muted : C.faint }}>
-                  {speaker ? <Ic.Volume/> : <Ic.VolumeOff/>}
-                </button>
-                <span style={{ color: C.faint, fontSize: 10 }}>Speaker</span>
-              </div>
-            </div>
-          </div>
-
-          {/* User speaking indicator */}
-          <div className="rounded-2xl p-4 flex items-center gap-3"
-            style={{ background: userTalking ? C.greenBg : "rgba(255,255,255,0.025)",
-              border: `1px solid ${userTalking ? C.greenBorder : C.border}`, transition: "all 0.3s" }}>
-            <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold flex-shrink-0"
-              style={{ background: "linear-gradient(135deg,#2d2d2d,#1a1a1a)", color:"#fff", fontSize:14 }}>
-              {userName.slice(0,2).toUpperCase()}
-            </div>
-            <div className="flex-1">
-              <p style={{ color: C.text, fontWeight: 600, fontSize: 13 }}>{userName}</p>
-              <p style={{ color: C.faint, fontSize: 11 }}>{userTalking ? "Speaking…" : "Listening"}</p>
-            </div>
-            <Waveform active={userTalking} color={C.green}/>
-          </div>
-
-          {/* Question counter */}
-          <div className="rounded-2xl p-3 flex items-center justify-between"
-            style={{ background: "rgba(255,255,255,0.025)", border: `1px solid ${C.border}` }}>
-            <span style={{ color: C.muted, fontSize: 12 }}>Question</span>
-            <span style={{ color: C.accentText, fontWeight: 700, fontSize: 14 }}>
-              {Math.min(qIdx + 1, questions.length)} / {questions.length}
-            </span>
-          </div>
-        </div>
-
-        {/* ── RIGHT: Chat transcript ────────────────────────────── */}
-        <div className="lg:col-span-3 flex flex-col rounded-2xl overflow-hidden"
-          style={{ background: "rgba(255,255,255,0.025)", border: `1px solid ${C.border}` }}>
-
-          {/* Chat header */}
-          <div className="flex items-center justify-between px-5 py-4"
-            style={{ borderBottom: `1px solid ${C.border}`, background: "rgba(255,255,255,0.02)" }}>
-            <div>
-              <p style={{ color: C.text, fontWeight: 700, fontSize: 14 }}>Live Transcript</p>
-              <p style={{ color: C.faint, fontSize: 11, marginTop: 2 }}>AI-powered interview conversation</p>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full" style={{ background: C.green, boxShadow: `0 0 6px ${C.green}` }}/>
-              <span style={{ color: C.green, fontSize: 12, fontWeight: 600 }}>Live</span>
-            </div>
-          </div>
-
-          {/* Messages */}
-          <div ref={chatRef} className="flex-1 flex flex-col gap-3 p-5 overflow-y-auto" style={{ maxHeight: 400 }}>
-            {messages.length === 0 && (
-              <div className="flex items-center justify-center h-full">
-                <p style={{ color: C.faint, fontSize: 13 }}>Starting interview session…</p>
-              </div>
-            )}
-
-            {messages.map((msg, i) => (
-              <div key={i} className={`flex gap-3 ${msg.from === "user" ? "flex-row-reverse" : ""}`}>
-                {/* Avatar */}
-                <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0 text-xs"
-                  style={{ background: msg.from === "ai"
-                    ? "linear-gradient(135deg,#2d2d2d,#1a1a1a)"
-                    : "linear-gradient(135deg,#059669,#0369a1)",
-                    color:"#fff", alignSelf:"flex-end" }}>
-                  {msg.from === "ai" ? "AI" : userName.slice(0,2).toUpperCase()}
-                </div>
-
-                {/* Bubble */}
-                <div className={`flex flex-col gap-1 max-w-[75%] ${msg.from === "user" ? "items-end" : ""}`}>
-                  <div className="rounded-2xl px-4 py-3"
-                    style={{
-                      background:   msg.from === "ai" ? "rgba(255,255,255,0.05)" : "rgba(52,211,153,0.1)",
-                      border:       `1px solid ${msg.from === "ai" ? "rgba(255,255,255,0.1)" : "rgba(52,211,153,0.2)"}`,
-                      borderBottomLeftRadius:  msg.from === "ai"   ? 4 : 16,
-                      borderBottomRightRadius: msg.from === "user" ? 4 : 16,
-                    }}>
-                    <p style={{ color: C.text, fontSize: 13.5, lineHeight: 1.6, margin: 0 }}>{msg.text}</p>
-                  </div>
-                  <span style={{ color: C.faint, fontSize: 10, paddingLeft: 4, paddingRight: 4 }}>{msg.time}</span>
-                </div>
-              </div>
-            ))}
-
-            {/* AI typing indicator */}
-            {aiTalking && (
-              <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0 text-xs"
-                  style={{ background: "linear-gradient(135deg,#2d2d2d,#1a1a1a)", color:"#fff" }}>AI</div>
-                <div className="rounded-2xl px-4 py-3 flex items-center gap-1.5"
-                  style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}>
-                  {[0,0.2,0.4].map((d,i) => (
-                    <div key={i} className="w-2 h-2 rounded-full"
-                      style={{ background: C.accentLight,
-                        animation: `bounce 1s ease ${d}s infinite alternate` }}/>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Quick replies */}
-          {phase === "user" && (
-            <div className="flex gap-2 px-5 pb-2 overflow-x-auto">
-              {quickReplies.map(r => (
-                <button key={r} onClick={() => handleUserReply(r)}
-                  className="flex-shrink-0 px-3 py-1.5 rounded-xl transition-all hover:border-white/30"
-                  style={{ fontSize: 11, fontWeight: 600, color: C.accentText,
-                    background: C.accentGlow, border: "1px solid rgba(255,255,255,0.1)" }}>
-                  {r}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Input */}
-          <div className="flex items-center gap-2 px-4 py-3"
-            style={{ borderTop: `1px solid ${C.border}` }}>
-            <input
-              value={inputMsg}
-              onChange={e => setInputMsg(e.target.value)}
-              onKeyDown={e => e.key === "Enter" && !e.shiftKey && handleUserReply()}
-              placeholder={phase === "user" ? "Type your answer…" : "Waiting for Isha…"}
-              disabled={phase !== "user"}
-              className="flex-1 outline-none rounded-xl px-4 py-2.5 transition-all"
-              style={{ background: "rgba(255,255,255,0.05)", border: `1px solid ${C.border}`,
-                color: C.text, fontSize: 13, opacity: phase !== "user" ? 0.5 : 1 }}/>
-            <button onClick={() => handleUserReply()} disabled={phase !== "user" || !inputMsg.trim()}
-              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:brightness-110 disabled:opacity-30"
-              style={{ background: C.accent, color:"#fff" }}>
-              <Ic.Send/>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <style>{`
-        @keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-6px); } }
-        @keyframes pulse  { 0% { opacity:1; transform:scale(1); } 100% { opacity:0.4; transform:scale(1.4); } }
-      `}</style>
     </div>
   );
 }
@@ -698,68 +415,32 @@ function SetupWizard({ onStart }) {
 /* ═══════════════════════════════════════════════════════════════
    PAST INTERVIEWS LIST
 ═══════════════════════════════════════════════════════════════ */
-function PastInterviews() {
-  const [starred, setStarred] = useState(PAST_INTERVIEWS.filter(i => i.starred).map(i => i.id));
-
-  const toggleStar = (id) => setStarred(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {[
-          { label:"Sessions Done",    value:"5",   color:C.accentLight },
-          { label:"Avg. Score",       value:"80%", color:C.green       },
-          { label:"Total Time",       value:"3h",  color:C.amber       },
-          { label:"Best Score",       value:"91%", color:C.sky         },
-        ].map(s => (
-          <Card key={s.label} className="p-4 text-center">
-            <p style={{ color:s.color, fontWeight:800, fontSize:24 }}>{s.value}</p>
-            <p style={{ color:C.muted, fontSize:11, marginTop:4 }}>{s.label}</p>
-          </Card>
-        ))}
+function PastInterviews({ onOpen }) {
+  const [sessions,setSessions]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  useEffect(()=>{
+    let active=true;
+    listInterviews().then(data=>{if(active)setSessions(data);})
+      .catch(e=>{if(active)setError(e.response?.data?.message || "Could not load interview history.");})
+      .finally(()=>{if(active)setLoading(false);});
+    return ()=>{active=false;};
+  },[]);
+  if(loading)return <p style={{color:C.muted}}>Loading interview history…</p>;
+  if(error)return <p role="alert" style={{color:C.red}}>{error}</p>;
+  return <div className="flex flex-col gap-3">
+    {!sessions.length && <p style={{color:C.muted}}>No interviews yet. Start a practice session.</p>}
+    {sessions.map(s=><Card key={s._id} className="p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex-1">
+          <h3 style={{color:C.text,fontWeight:700}}>{s.type} · {s.difficulty}</h3>
+          <p style={{color:C.muted,fontSize:13}}>{s.company || "General practice"} · {new Date(s.createdAt).toLocaleDateString()} · {s.status}</p>
+        </div>
+        <span style={{color:C.text}}>{s.score == null ? "Not scored" : s.score + "/100"}</span>
+        <Btn variant="subtle" onClick={()=>onOpen(s)}>{s.status==="active"?"Resume":"Review"}</Btn>
       </div>
-
-      <div className="flex flex-col gap-3">
-        {PAST_INTERVIEWS.map(item => (
-          <Card key={item.id}>
-            <div className="flex items-start gap-4 p-5 flex-wrap">
-              <div className="rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ width:44, height:44,
-                  background: item.type==="Technical" ? C.accentGlow : item.type==="System Design" ? C.skyBg : C.greenBg,
-                  color: item.type==="Technical" ? C.accentText : item.type==="System Design" ? C.sky : C.green }}>
-                {item.type==="Technical" ? <Ic.Code/> : item.type==="System Design" ? <Ic.Zap/> : <Ic.Users/>}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 style={{ color:C.text, fontWeight:700, fontSize:14 }}>{item.role}</h3>
-                  <Badge label={item.type} color={C.muted} bg="rgba(255,255,255,0.05)" border={C.border}/>
-                </div>
-                <div className="flex items-center gap-3 mt-1 flex-wrap">
-                  <span style={{ color:C.muted, fontSize:12 }}>{item.company}</span>
-                  <span className="flex items-center gap-1" style={{ color:C.faint, fontSize:11 }}>
-                    <Ic.Clock/> {item.duration}
-                  </span>
-                  <span style={{ color:C.faint, fontSize:11 }}>{item.date}</span>
-                </div>
-                <p style={{ color:C.muted, fontSize:12, marginTop:6, lineHeight:1.5 }}>
-                  <span style={{ color:C.faint }}>Feedback: </span>{item.feedback}
-                </p>
-              </div>
-              <div className="flex items-center gap-3 flex-shrink-0">
-                <ScoreBadge score={item.score}/>
-                <button onClick={() => toggleStar(item.id)}
-                  className="p-1.5 rounded-lg transition-all hover:bg-amber-500/10"
-                  style={{ color: starred.includes(item.id) ? C.amber : C.faint }}>
-                  {starred.includes(item.id) ? <Ic.Star/> : <Ic.StarO/>}
-                </button>
-                <Btn variant="subtle" size="sm"><Ic.Refresh/> Retry</Btn>
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
+    </Card>)}
+  </div>;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -791,12 +472,21 @@ export default function InterviewsPage() {
   const [tab,     setTab]     = useState("Practice");
   const [session, setSession] = useState(null); // null = setup, obj = active interview
 
-  const handleStart = (config) => setSession(config);
+  const [starting,setStarting] = useState(false);
+  const [error,setError] = useState("");
+  const startLock = useRef(false);
+  const handleStart = async config => {
+    if(startLock.current)return;
+    startLock.current=true;setStarting(true);setError("");
+    try { setSession(await startInterview({type:config.type,company:config.company,difficulty:config.difficulty.toLowerCase()})); }
+    catch(e){setError(e.response?.data?.message || "Could not start interview. Please retry.");}
+    finally{startLock.current=false;setStarting(false);}
+  };
   const handleEnd   = () => { setSession(null); setTab("Past Sessions"); };
 
   if (session) return (
     <div className="pb-8">
-      <InterviewRoom config={session} onEnd={handleEnd}/>
+      <InterviewRoom session={session} setSession={setSession} onEnd={handleEnd}/>
     </div>
   );
 
@@ -812,14 +502,16 @@ export default function InterviewsPage() {
         </div>
         <div className="flex items-center gap-2">
           <Badge label="AI Powered" color={C.accentText} bg={C.accentGlow} border="rgba(124,58,237,0.25)"/>
-          <Badge label="5 Sessions" color={C.green} bg={C.greenBg} border={C.greenBorder}/>
+          <Badge label="5 questions per session" color={C.green} bg={C.greenBg} border={C.greenBorder}/>
         </div>
       </div>
 
       <TabBar active={tab} onChange={setTab}/>
 
-      {tab === "Practice"      && <SetupWizard onStart={handleStart}/>}
-      {tab === "Past Sessions" && <PastInterviews/>}
+      {error && <p role="alert" style={{color:C.red}}>{error}</p>}
+      {starting && <p style={{color:C.muted}}>Generating first question…</p>}
+      {tab === "Practice" && <SetupWizard onStart={handleStart}/>}
+      {tab === "Past Sessions" && <PastInterviews onOpen={setSession}/>}
     </div>
   );
 }
