@@ -2,9 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import InterviewMedia from "../components/InterviewMedia";
 import { startInterview, answerInterview, finishInterview, getInterview, listInterviews } from "../api/interview.api";
 
-/* ═══════════════════════════════════════════════════════════════
-   DESIGN TOKENS
-═══════════════════════════════════════════════════════════════ */
+// Design tokens
 const C = {
   bg:          "#050506",
   surface:     "linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.015) 100%)",
@@ -31,35 +29,21 @@ const C = {
   skyBg:       "rgba(56,189,248,0.1)",
 };
 
-/* ═══════════════════════════════════════════════════════════════
-   ICONS
-═══════════════════════════════════════════════════════════════ */
+// Icons
 const Ic = {
   Mic:        () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>,
-  MicOff:     () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>,
-  Volume:     () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>,
-  VolumeOff:  () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>,
-  Phone:      () => <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.42 2 2 0 0 1 3.6 1.26h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.09 6.09l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
-  Star:       () => <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
-  StarO:      () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
-  Clock:      () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
   Arrow:      () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>,
   Back:       () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>,
-  Plus:       () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
   Check:      () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>,
   Bot:        () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><circle cx="8" cy="16" r="1" fill="currentColor"/><circle cx="16" cy="16" r="1" fill="currentColor"/></svg>,
   Trophy:     () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>,
   Code:       () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>,
   Users:      () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
   Zap:        () => <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
-  Send:       () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
   ChevDown:   () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="6 9 12 15 18 9"/></svg>,
-  Refresh:    () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>,
 };
 
-/* ═══════════════════════════════════════════════════════════════
-   MOCK DATA
-═══════════════════════════════════════════════════════════════ */
+// Interview settings
 const INTERVIEW_TYPES = [
   { id:"technical",   label:"Technical",        Icon: Ic.Code,   color: C.accentLight, bg: C.accentGlow,  desc:"DSA, coding problems, language-specific"   },
   { id:"system",      label:"System Design",    Icon: Ic.Zap,    color: C.sky,         bg: C.skyBg,       desc:"Architecture, scalability, DB design"      },
@@ -118,58 +102,6 @@ function Badge({ label, color, bg, border }) {
   );
 }
 
-function ScoreBadge({ score }) {
-  const color = score >= 85 ? C.green : score >= 70 ? C.amber : C.red;
-  return <Badge label={`${score}%`} color={color} bg={`${color}12`} border={`${color}25`}/>;
-}
-
-function SecHead({ title, action, onAction }) {
-  return (
-    <div className="flex items-center justify-between mb-4">
-      <h2 style={{ color: C.text, fontWeight: 700, fontSize: 14 }}>{title}</h2>
-      {action && (
-        <button onClick={onAction} className="flex items-center gap-1 hover:opacity-70 transition-opacity"
-          style={{ color: C.accentText, fontSize: 12, fontWeight: 600 }}>
-          {action} <Ic.Arrow/>
-        </button>
-      )}
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   WAVEFORM ANIMATION
-═══════════════════════════════════════════════════════════════ */
-function Waveform({ active, color = "rgba(255,255,255,0.7)" }) {
-  const bars = [3, 6, 9, 12, 8, 14, 7, 11, 5, 10, 13, 6, 9, 4, 11, 8, 14, 6, 10, 7];
-  return (
-    <div className="flex items-center justify-center gap-0.5" style={{ height: 36 }}>
-      {bars.map((h, i) => (
-        <div key={i}
-          style={{
-            width: 3,
-            height: active ? h * 2 : 4,
-            borderRadius: 99,
-            background: active ? color : "rgba(255,255,255,0.15)",
-            transition: "height 0.15s ease",
-            animationDelay: `${i * 60}ms`,
-            animation: active ? `wavePulse 1.2s ease-in-out ${i * 0.06}s infinite alternate` : "none",
-          }}
-        />
-      ))}
-      <style>{`
-        @keyframes wavePulse {
-          0%   { height: 4px; }
-          100% { height: 28px; }
-        }
-      `}</style>
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   ACTIVE INTERVIEW ROOM
-═══════════════════════════════════════════════════════════════ */
 function InterviewRoom({ session, setSession, onEnd }) {
   const [answer, setAnswer] = useState("");
   const [speechMetrics, setSpeechMetrics] = useState(null);
@@ -181,19 +113,51 @@ function InterviewRoom({ session, setSession, onEnd }) {
   const chatRef = useRef(null);
   const completed = session.status === "completed";
   const scored = session.turns.filter(t => Number.isInteger(t.score));
-  useEffect(() => { if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight; }, [session]);
+  useEffect(() => {
+    if (chatRef.current) {
+      chatRef.current.scrollTop = chatRef.current.scrollHeight;
+    }
+  }, [session]);
 
-  async function perform(action, clear = false) {
+  async function perform(action, clearDraft = false) {
     if (lock.current) return;
-    lock.current = true; setBusy(true); setError("");
-    try { setSession(await action()); if (clear) { setAnswer(""); setSpeechMetrics(null); } }
-    catch (e) { setError(e.response?.data?.message || "Request failed. Please try again."); }
-    finally { lock.current = false; setBusy(false); }
+
+    lock.current = true;
+    setBusy(true);
+    setError("");
+
+    try {
+      const updatedSession = await action();
+      setSession(updatedSession);
+
+      if (clearDraft) {
+        setAnswer("");
+        setSpeechMetrics(null);
+      }
+    } catch (error) {
+      setError(error.response?.data?.message || "Request failed. Please try again.");
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
   }
-  const submit = e => {
-    e.preventDefault();
-    if (answer.trim() && !completed && !recording) perform(() => answerInterview(session._id, answer.trim(), session.turns.length - 1, speechMetrics || undefined), true);
-  };
+
+  function submitAnswer(event) {
+    event.preventDefault();
+    const cleanAnswer = answer.trim();
+    if (!cleanAnswer || completed || recording) return;
+
+    const questionIndex = session.turns.length - 1;
+    perform(() => answerInterview(session._id, cleanAnswer, questionIndex, speechMetrics), true);
+  }
+
+  function finishSession() {
+    perform(() => finishInterview(session._id));
+  }
+
+  function reloadSession() {
+    perform(() => getInterview(session._id), true);
+  }
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -213,8 +177,8 @@ function InterviewRoom({ session, setSession, onEnd }) {
             <p style={{color:C.text,fontSize:24,fontWeight:800}}>{session.score == null ? "Not scored" : session.score + "/100"}</p>
             <p style={{color:C.muted,fontSize:12}}>Average of evaluated answers</p>
             {!completed && mode !== "text" && <InterviewMedia mode={mode} question={session.turns.at(-1)?.question} disabled={busy} onTranscript={setAnswer} onMetrics={setSpeechMetrics} onRecording={setRecording}/>}
-            {!completed && <Btn variant="subtle" disabled={busy || recording} onClick={()=>perform(()=>finishInterview(session._id))}>Finish interview</Btn>}
-            <Btn variant="subtle" disabled={busy || recording} onClick={()=>perform(()=>getInterview(session._id), true)}>Reload saved session</Btn>
+            {!completed && <Btn variant="subtle" disabled={busy || recording} onClick={finishSession}>Finish interview</Btn>}
+            <Btn variant="subtle" disabled={busy || recording} onClick={reloadSession}>Reload saved session</Btn>
             <Btn variant="subtle" disabled={busy || recording} onClick={onEnd}>{completed ? "Back to history" : "Save & exit"}</Btn>
           </div>
         </Card>
@@ -232,7 +196,7 @@ function InterviewRoom({ session, setSession, onEnd }) {
             </div>
             {error && <p role="alert" className="mt-3" style={{color:C.red}}>{error}</p>}
             {completed ? <p className="mt-4" style={{color:C.green,fontWeight:700}}>Interview completed. Review your feedback above.</p> :
-              <form onSubmit={submit} className="mt-4 flex flex-col gap-2">
+              <form onSubmit={submitAnswer} className="mt-4 flex flex-col gap-2">
                 <textarea value={answer} onChange={e=>setAnswer(e.target.value)} maxLength={4000} disabled={busy || recording} rows={5} placeholder={mode === "text" ? "Type your answer…" : "Speak or type, then review your answer…"} className="rounded-xl bg-white/5 border border-white/10 p-3 text-white" aria-label="Interview answer"/>
                 <p style={{color:C.muted,fontSize:12}}>{answer.length}/4000 characters</p>
                 {speechMetrics && <p style={{color:C.muted,fontSize:12}}>Original recording: {speechMetrics.wordCount} words in {speechMetrics.durationSeconds}s. Editing the transcript does not change this estimate.</p>}
@@ -245,9 +209,7 @@ function InterviewRoom({ session, setSession, onEnd }) {
   );
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   SETUP WIZARD
-═══════════════════════════════════════════════════════════════ */
+// Setup wizard
 function SetupWizard({ onStart, starting }) {
   const [step,       setStep]       = useState(1);
   const [selType,    setSelType]    = useState(null);
@@ -256,17 +218,14 @@ function SetupWizard({ onStart, starting }) {
   const [selDiff,    setSelDiff]    = useState("medium");
   const [showCo,     setShowCo]     = useState(false);
 
-  const canNext = step === 1 ? !!selType : step === 2 ? true : true;
+  const canNext = step !== 1 || Boolean(selType);
 
   const startInterview = () => {
-    const diff = DIFFICULTIES.find(d => d.id === selDiff);
     onStart({
-      type:       selType.id,
+      type: selType.id,
       mode,
-      typeLabel:  selType.label,
-      company:    selCompany,
-      difficulty: diff.label,
-      diffColor:  diff.color,
+      company: selCompany,
+      difficulty: selDiff,
     });
   };
 
@@ -439,22 +398,32 @@ function SetupWizard({ onStart, starting }) {
   );
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   PAST INTERVIEWS LIST
-═══════════════════════════════════════════════════════════════ */
+// Past interviews list
 function PastInterviews({ onOpen }) {
-  const [sessions,setSessions]=useState([]);
-  const [loading,setLoading]=useState(true);
-  const [error,setError]=useState("");
-  useEffect(()=>{
-    let active=true;
-    listInterviews().then(data=>{if(active)setSessions(data);})
-      .catch(e=>{if(active)setError(e.response?.data?.message || "Could not load interview history.");})
-      .finally(()=>{if(active)setLoading(false);});
-    return ()=>{active=false;};
-  },[]);
-  if(loading)return <p style={{color:C.muted}}>Loading interview history…</p>;
-  if(error)return <p role="alert" style={{color:C.red}}>{error}</p>;
+  const [sessions, setSessions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadHistory() {
+      try {
+        const history = await listInterviews();
+        if (active) setSessions(history);
+      } catch (error) {
+        if (active) setError(error.response?.data?.message || "Could not load interview history.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadHistory();
+    return () => { active = false; };
+  }, []);
+
+  if (loading) return <p style={{color:C.muted}}>Loading interview history…</p>;
+  if (error) return <p role="alert" style={{color:C.red}}>{error}</p>;
   return <div className="flex flex-col gap-3">
     {!sessions.length && <p style={{color:C.muted}}>No interviews yet. Start a practice session.</p>}
     {sessions.map(s=><Card key={s._id} className="p-4">
@@ -470,9 +439,7 @@ function PastInterviews({ onOpen }) {
   </div>;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   TAB BAR
-═══════════════════════════════════════════════════════════════ */
+// Tab bar
 const TABS = ["Practice","Past Sessions"];
 function TabBar({ active, onChange }) {
   return (
@@ -492,24 +459,37 @@ function TabBar({ active, onChange }) {
   );
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   PAGE ROOT
-═══════════════════════════════════════════════════════════════ */
+// Page root
 export default function InterviewsPage() {
   const [tab,     setTab]     = useState("Practice");
   const [session, setSession] = useState(null); // null = setup, obj = active interview
 
-  const [starting,setStarting] = useState(false);
-  const [error,setError] = useState("");
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState("");
   const startLock = useRef(false);
-  const handleStart = async config => {
-    if(startLock.current)return;
-    startLock.current=true;setStarting(true);setError("");
-    try { setSession(await startInterview({type:config.type,company:config.company,difficulty:config.difficulty.toLowerCase(),mode:config.mode})); }
-    catch(e){setError(e.response?.data?.message || "Could not start interview. Please retry.");}
-    finally{startLock.current=false;setStarting(false);}
-  };
-  const handleEnd   = () => { setSession(null); setTab("Past Sessions"); };
+
+  async function handleStart(settings) {
+    if (startLock.current) return;
+
+    startLock.current = true;
+    setStarting(true);
+    setError("");
+
+    try {
+      const newSession = await startInterview(settings);
+      setSession(newSession);
+    } catch (error) {
+      setError(error.response?.data?.message || "Could not start interview. Please retry.");
+    } finally {
+      startLock.current = false;
+      setStarting(false);
+    }
+  }
+
+  function handleEnd() {
+    setSession(null);
+    setTab("Past Sessions");
+  }
 
   if (session) return (
     <div className="pb-8">

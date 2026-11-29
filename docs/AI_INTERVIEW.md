@@ -35,3 +35,8 @@ Browser speech recognition support varies, and it may use the browser vendor's o
 - Do not upgrade Groq to a paid plan. If quota is exhausted, wait for reset; there is no automatic paid-model fallback.
 
 Manual checks: select each mode; read questions aloud; allow/deny microphone and camera; verify editable transcription and recording stats; turn camera off; finish or leave the session and verify devices are released; resume an existing session and check mode/history; test on an unsupported browser using typed answers.
+
+## Reading the code
+Start with the route file to see the five endpoints. The interview controller validates requests, calls the AI service and saves sessions. The service contains the Groq API call, prompts, score calculation and speech metric validation. The interview middleware validates IDs and limits AI requests. The model defines the MongoDB document. On the client, InterviewsPage manages setup, the active room and history; InterviewMedia handles microphone, camera and speech playback; interview.api.js contains Axios requests.
+
+The routes, database fields and free-tier configuration are unchanged by this refactor.
