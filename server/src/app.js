@@ -3,6 +3,7 @@ import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import authRouter from './routes/auth.routes.js';
+import adminRouter from './routes/admin.routes.js';
 import config from './config/config.js';
 
 const app = express();
@@ -16,5 +17,6 @@ app.use(morgan("dev"));
 app.use(cookieParser());
 
 app.use("/api/auth", authRouter);
+app.use("/api/admin", adminRouter);
 
 export default app;

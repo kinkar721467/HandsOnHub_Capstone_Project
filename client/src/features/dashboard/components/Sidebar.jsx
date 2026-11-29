@@ -95,12 +95,12 @@ export default function Sidebar({ open, onToggle, mobileOpen, onMobileClose }) {
         <div
           className="flex-shrink-0 flex items-center justify-center"
           style={{
-            width: 38, height: 38,
-            background: "linear-gradient(135deg,#7c3aed 0%,#4f46e5 100%)",
+            width: 36, height: 36,
+            background: "#ffffff",
             clipPath: "polygon(50% 0%,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%)",
           }}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#09090b">
             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
           </svg>
         </div>
@@ -113,7 +113,7 @@ export default function Sidebar({ open, onToggle, mobileOpen, onMobileClose }) {
             letterSpacing: "-0.02em",
           }}
         >
-          HandsOn<span style={{ color: "#a78bfa" }}>Hub</span>
+          HandsOn<span style={{ color: "rgba(255,255,255,0.55)" }}>Hub</span>
         </span>
       </div>
 
@@ -133,9 +133,9 @@ export default function Sidebar({ open, onToggle, mobileOpen, onMobileClose }) {
               gap: 10,
               padding: isExpanded ? "10px 12px" : "10px 0",
               justifyContent: isExpanded ? "flex-start" : "center",
-              background: isActive ? "rgba(109,40,217,0.22)" : "transparent",
-              color: isActive ? "#fff" : "rgba(255,255,255,0.42)",
-              boxShadow: isActive ? "inset 0 0 0 1px rgba(124,58,237,0.2)" : "none",
+              background: isActive ? "rgba(255,255,255,0.09)" : "transparent",
+              color: isActive ? "#ffffff" : "rgba(255,255,255,0.52)",
+              boxShadow: isActive ? "inset 0 1px 0 rgba(255,255,255,0.12), inset 0 0 0 1px rgba(255,255,255,0.08)" : "none",
             })}
           >
             {({ isActive }) => (
@@ -143,10 +143,10 @@ export default function Sidebar({ open, onToggle, mobileOpen, onMobileClose }) {
                 {isActive && (
                   <div
                     className="absolute left-0 top-1/2 -translate-y-1/2 rounded-r-full"
-                    style={{ width: 3, height: 20, background: "#7c3aed" }}
+                    style={{ width: 3, height: 20, background: "#fff", boxShadow: "0 0 10px rgba(255,255,255,0.6)" }}
                   />
                 )}
-                <span className="flex-shrink-0 transition-colors duration-200" style={{ color: isActive ? "#a78bfa" : "inherit" }}>
+                <span className="flex-shrink-0 transition-colors duration-200" style={{ color: isActive ? "#ffffff" : "inherit" }}>
                   {icon}
                 </span>
                 <span
@@ -224,8 +224,8 @@ export default function Sidebar({ open, onToggle, mobileOpen, onMobileClose }) {
         style={{
           width: open ? 220 : 68,
           minWidth: open ? 220 : 68,
-          background: "#160d2e",
-          borderRight: "1px solid rgba(255,255,255,0.05)",
+          background: "#070708",
+          borderRight: "1px solid rgba(255,255,255,0.07)",
           transition: "width 0.28s cubic-bezier(0.4,0,0.2,1), min-width 0.28s cubic-bezier(0.4,0,0.2,1)",
         }}
       >
@@ -239,8 +239,8 @@ export default function Sidebar({ open, onToggle, mobileOpen, onMobileClose }) {
         className="md:hidden fixed inset-y-0 left-0 z-30 flex flex-col flex-shrink-0 overflow-hidden"
         style={{
           width: 220,
-          background: "#160d2e",
-          borderRight: "1px solid rgba(255,255,255,0.08)",
+          background: "#070708",
+          borderRight: "1px solid rgba(255,255,255,0.09)",
           transform: mobileOpen ? "translateX(0)" : "translateX(-100%)",
           transition: "transform 0.28s cubic-bezier(0.4,0,0.2,1)",
           boxShadow: mobileOpen ? "4px 0 24px rgba(0,0,0,0.5)" : "none",

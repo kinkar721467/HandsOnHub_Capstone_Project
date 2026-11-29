@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth }          from "../hooks/useAuth";
+import { getDefaultRoute }  from "../../../routes/ProtectedRoute";
 import SignInForm           from "../components/SignInForm";
 import SignUpForm           from "../components/SignUpForm";
 import VerifyOtpForm        from "../components/VerifyOtpForm";
@@ -14,19 +15,19 @@ function Aurora() {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       <div className="absolute inset-0"
-        style={{ background: "linear-gradient(135deg, #05031a 0%, #0a0726 35%, #0d0a35 60%, #060418 100%)" }} />
+        style={{ background: "linear-gradient(135deg, #050506 0%, #09090b 45%, #070708 100%)" }} />
       <div className="absolute rounded-full"
-        style={{ width: 700, height: 700, top: "-25%", left: "-15%", opacity: 0.22,
-          background: "radial-gradient(circle, #7c3aed 0%, #4f46e5 40%, transparent 70%)",
+        style={{ width: 700, height: 700, top: "-25%", left: "-15%", opacity: 0.08,
+          background: "radial-gradient(circle, #ffffff 0%, transparent 70%)",
+          filter: "blur(80px)" }} />
+      <div className="absolute rounded-full"
+        style={{ width: 600, height: 600, bottom: "-20%", right: "-10%", opacity: 0.05,
+          background: "radial-gradient(circle, #ffffff 0%, transparent 70%)",
+          filter: "blur(80px)" }} />
+      <div className="absolute rounded-full"
+        style={{ width: 400, height: 400, top: "30%", left: "40%", opacity: 0.03,
+          background: "radial-gradient(circle, #ffffff 0%, transparent 70%)",
           filter: "blur(60px)" }} />
-      <div className="absolute rounded-full"
-        style={{ width: 600, height: 600, bottom: "-20%", right: "-10%", opacity: 0.16,
-          background: "radial-gradient(circle, #2563eb 0%, #1d4ed8 40%, transparent 70%)",
-          filter: "blur(60px)" }} />
-      <div className="absolute rounded-full"
-        style={{ width: 400, height: 400, top: "30%", left: "40%", opacity: 0.08,
-          background: "radial-gradient(circle, #a855f7 0%, transparent 70%)",
-          filter: "blur(50px)" }} />
       {/* Grid overlay */}
       <div className="absolute inset-0" style={{
         opacity: 0.025,
@@ -71,10 +72,10 @@ function Tab({ active, onClick, children }) {
   return (
     <button type="button" onClick={onClick}
       className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all duration-300
-        ${active ? "text-white" : "text-gray-500 hover:text-gray-300"}`}
+        ${active ? "text-[#09090b]" : "text-zinc-400 hover:text-zinc-200"}`}
       style={active ? {
-        background: "linear-gradient(135deg, #6d28d9, #7c3aed)",
-        boxShadow:  "0 2px 12px rgba(109,40,217,0.5)",
+        background: "#ffffff",
+        boxShadow:  "0 2px 14px rgba(255,255,255,0.16)",
       } : {}}>
       {children}
     </button>
@@ -97,15 +98,15 @@ function Brand() {
     <div className="flex flex-col items-center mb-7">
       <div className="mb-3 flex items-center justify-center w-12 h-12 rounded-2xl"
         style={{
-          background: "linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%)",
-          boxShadow:  "0 4px 20px rgba(109,40,217,0.5), inset 0 1px 0 rgba(255,255,255,0.15)",
+          background: "#ffffff",
+          boxShadow:  "0 0 28px rgba(255,255,255,0.18), inset 0 1px 0 rgba(255,255,255,0.9)",
         }}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path d="M4 4v16M20 4v16M4 12h16" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M4 4v16M20 4v16M4 12h16" stroke="#09090b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
       </div>
       <span className="text-white font-bold text-lg" style={{ letterSpacing: "-0.02em" }}>
-        HandsOn<span style={{ color: "#a78bfa" }}>Hub</span>
+        HandsOn<span style={{ color: "rgba(255,255,255,0.55)" }}>Hub</span>
       </span>
     </div>
   );
@@ -124,7 +125,7 @@ export default function AuthPage() {
   const [resetEmail, setResetEmail] = useState("");
   const [fading,   setFading]   = useState(false);
 
-  if (!loading && user) return <Navigate to="/dashboard" replace />;
+  if (!loading && user) return <Navigate to={getDefaultRoute(user)} replace />;
 
   const switchTab = (next) => {
     if (next === tab || fading) return;
@@ -145,16 +146,16 @@ export default function AuthPage() {
 
         {/* Card */}
         <div className="relative z-10 w-full max-w-[420px]" style={{
-          background:           "rgba(10,8,30,0.85)",
+          background:           "rgba(10,10,12,0.88)",
           backdropFilter:       "blur(32px)",
           WebkitBackdropFilter: "blur(32px)",
-          border:               "1px solid rgba(255,255,255,0.08)",
+          border:               "1px solid rgba(255,255,255,0.1)",
           borderRadius:         22,
-          boxShadow:            "0 40px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(124,58,237,0.1), inset 0 1px 0 rgba(255,255,255,0.05)",
+          boxShadow:            "0 40px 80px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.09)",
         }}>
           {/* Top glow line */}
           <div className="absolute top-0 inset-x-8 h-px"
-            style={{ background: "linear-gradient(to right, transparent, rgba(167,139,250,0.6), transparent)" }} />
+            style={{ background: "linear-gradient(to right, transparent, rgba(255,255,255,0.35), transparent)" }} />
 
           <div className="px-8 py-9">
             <Brand />
@@ -204,9 +205,9 @@ export default function AuthPage() {
               {isOtp ? (
                 <VerifyOtpForm
                   email={otpEmail}
-                  onVerified={() => {
+                  onVerified={(data) => {
                     success("Email verified! Welcome to HandsOnHub 🎉");
-                    navigate("/dashboard");
+                    navigate(getDefaultRoute(data?.user));
                   }}
                   onBack={() => switchTab("signup")}
                   toast={{ success, error: toastError, info }}
@@ -260,9 +261,9 @@ export default function AuthPage() {
             {!isOtp && !isForgot && !isReset && (
               <p className="text-center text-xs text-gray-600 mt-7 leading-relaxed">
                 By continuing, you agree to our{" "}
-                <span className="text-purple-400 cursor-pointer hover:text-purple-300 transition-colors">Terms</span>
+                <span className="text-gray-400 cursor-pointer hover:text-white transition-colors">Terms</span>
                 {" & "}
-                <span className="text-purple-400 cursor-pointer hover:text-purple-300 transition-colors">Privacy Policy</span>
+                <span className="text-gray-400 cursor-pointer hover:text-white transition-colors">Privacy Policy</span>
               </p>
             )}
           </div>

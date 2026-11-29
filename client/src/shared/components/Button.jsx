@@ -5,20 +5,28 @@ export default function Button({
   loading = false,
   variant = "primary",
   className = "",
+  style: extraStyle = {},
   ...props
 }) {
   const variants = {
     primary:
-      "bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white shadow-lg shadow-purple-900/40",
+      "text-[#09090b] font-semibold hover:bg-zinc-200",
     ghost:
-      "bg-white/5 hover:bg-white/10 text-white border border-white/10 hover:border-white/20",
+      "bg-white/[0.05] hover:bg-white/[0.1] text-white border border-white/[0.12] hover:border-white/[0.24]",
     danger:
       "bg-red-600/80 hover:bg-red-600 text-white",
   };
 
+  const inlineStyle = variant === "primary" ? {
+    background: "#ffffff",
+    boxShadow: "0 0 24px rgba(255,255,255,0.14), inset 0 1px 0 rgba(255,255,255,0.8)",
+    ...extraStyle,
+  } : extraStyle;
+
   return (
     <button
       {...props}
+      style={inlineStyle}
       disabled={loading || props.disabled}
       className={`
         relative flex items-center justify-center gap-2 px-5 py-3 rounded-xl
@@ -28,7 +36,7 @@ export default function Button({
         ${className}
       `}
     >
-      {loading && <Spinner size={16} color="white" />}
+      {loading && <Spinner size={16} color={variant === "primary" ? "#09090b" : "#ffffff"} />}
       {children}
     </button>
   );

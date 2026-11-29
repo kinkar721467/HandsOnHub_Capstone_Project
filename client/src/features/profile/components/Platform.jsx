@@ -7,7 +7,7 @@ const PLATFORMS = {
       id: "github",
       label: "GitHub",
       baseUrl: "https://github.com/",
-      color: "#a78bfa",
+      color: "rgba(255,255,255,0.8)",
       icon: (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
@@ -110,15 +110,7 @@ const PLATFORMS = {
   ],
 };
 
-function PlatformRow({ platform }) {
-  const [value, setValue] = useState("");
-  const [saved, setSaved] = useState(false);
-
-  const handleSubmit = () => {
-    if (value.trim()) setSaved(true);
-  };
-  const handleDelete = () => { setSaved(false); setValue(""); };
-
+function PlatformRow({ platform, value = "", saved = false, onChange, onSubmit, onDelete }) {
   return (
     <div className="flex items-center gap-3 py-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
       {/* Logo */}
@@ -139,8 +131,8 @@ function PlatformRow({ platform }) {
           type="text"
           placeholder="username"
           value={value}
-          onChange={(e) => { setValue(e.target.value); setSaved(false); }}
-          className="w-full text-sm text-white rounded-xl outline-none transition-all duration-200 focus:ring-2 focus:ring-purple-500/30"
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full text-sm text-white rounded-xl outline-none transition-all duration-200 focus:ring-2 focus:ring-white/20"
           style={{
             paddingLeft: `${platform.baseUrl.length * 6.5 + 12}px`,
             paddingRight: 12,
@@ -162,7 +154,7 @@ function PlatformRow({ platform }) {
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
               </svg>
             </span>
-            <button onClick={handleDelete} className="transition-opacity hover:opacity-70" style={{ color: "rgba(239,68,68,0.7)" }}>
+            <button onClick={onDelete} className="transition-opacity hover:opacity-70" style={{ color: "rgba(239,68,68,0.7)" }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
                 <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
@@ -171,7 +163,7 @@ function PlatformRow({ platform }) {
           </>
         ) : (
           <button
-            onClick={handleSubmit}
+            onClick={onSubmit}
             disabled={!value.trim()}
             className="px-4 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 hover:opacity-90 disabled:opacity-40"
             style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)", color: "#fff" }}
@@ -184,12 +176,45 @@ function PlatformRow({ platform }) {
   );
 }
 
-export default function Platform() {
+export default function Platform({ profile, setProfile, persistProfile, toast }) {
+  const plat = profile?.plat ?? {};
+
+  const handleChange = (id, val) => {
+    setProfile((prev) => ({
+      ...prev,
+      plat: { ...prev.plat, [id]: val, [`${id}_ok`]: false },
+    }));
+  };
+
+  const handleSubmit = (platform) => {
+    const val = String(plat[platform.id] ?? "").trim();
+    if (!val) {
+      toast?.error(`Enter your ${platform.label} username first`);
+      return;
+    }
+    const next = {
+      ...profile,
+      plat: { ...plat, [platform.id]: val, [`${platform.id}_ok`]: true },
+    };
+    setProfile(next);
+    persistProfile(next, false);
+    toast?.success(`${platform.label} submitted`);
+  };
+
+  const handleDelete = (id) => {
+    const next = {
+      ...profile,
+      plat: { ...plat, [id]: "", [`${id}_ok`]: false },
+    };
+    setProfile(next);
+    persistProfile(next, false);
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="text-white font-bold text-lg">Platforms</h2>
-        <p className="text-[12px] mt-0.5" style={{ color: "#a78bfa" }}>You can update and verify your platform details here.</p>
+        <p className="text-[12px] mt-0.5" style={{ color: "rgba(255,255,255,0.45)" }}>You can update and verify your platform details here.</p>
       </div>
 
       {Object.entries(PLATFORMS).map(([category, platforms]) => (
@@ -200,7 +225,15 @@ export default function Platform() {
             style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}
           >
             {platforms.map((p) => (
-              <PlatformRow key={p.id} platform={p} />
+              <PlatformRow
+                key={p.id}
+                platform={p}
+                value={plat[p.id] ?? ""}
+                saved={Boolean(plat[`${p.id}_ok`])}
+                onChange={(val) => handleChange(p.id, val)}
+                onSubmit={() => handleSubmit(p)}
+                onDelete={() => handleDelete(p.id)}
+              />
             ))}
           </div>
         </div>
@@ -216,7 +249,7 @@ export default function Platform() {
         </svg>
         <span style={{ color: "rgba(255,255,255,0.5)" }}>
           If you are getting this warning, please check the{" "}
-          <a href="#" className="underline" style={{ color: "#a78bfa" }}>FAQ</a>
+          <a href="#" className="underline" style={{ color: "rgba(255,255,255,0.75)" }}>FAQ</a>
           {" "}to know why this happens and how to fix it.
         </span>
       </div>

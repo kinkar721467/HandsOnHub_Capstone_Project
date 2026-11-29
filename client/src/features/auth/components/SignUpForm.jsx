@@ -40,7 +40,7 @@ export default function SignUpForm({ onOtpRequired, toast }) {
 
   const inputCls = `w-full py-3 rounded-xl text-sm text-white placeholder-gray-600
     border transition-all duration-200 bg-white/5
-    focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500
+    focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/30
     border-white/8 hover:border-white/15`;
 
   return (

@@ -1,432 +1,778 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import "./CoursesPage.css";
 
-/* ══════════════════════════════════════════════════════════════
-   DESIGN TOKENS
-══════════════════════════════════════════════════════════════ */
-const T = {
-  surface:    "rgba(255,255,255,0.04)",
-  border:     "rgba(255,255,255,0.08)",
-  muted:      "rgba(255,255,255,0.38)",
-  faint:      "rgba(255,255,255,0.18)",
-  accent:     "#7c3aed",
-  accentSoft: "rgba(124,58,237,0.15)",
-  accentText: "#c4b5fd",
-  green:      "#34d399",
-  greenSoft:  "rgba(52,211,153,0.12)",
-  amber:      "#fbbf24",
-  sky:        "#38bdf8",
-};
-
-/* ══════════════════════════════════════════════════════════════
-   SVG ICON LIBRARY  (no emojis)
-══════════════════════════════════════════════════════════════ */
-const Icon = {
-  Book: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-    </svg>
-  ),
-  Check: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-    </svg>
-  ),
-  Play: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/>
-    </svg>
-  ),
-  Clock: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-    </svg>
-  ),
-  Lesson: (
-    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
-    </svg>
-  ),
-  Quiz: (
-    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-    </svg>
-  ),
-  Duration: (
-    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-    </svg>
-  ),
-  CheckSmall: (
-    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="20 6 9 17 4 12"/>
-    </svg>
-  ),
-  GraduationCap: (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
-    </svg>
-  ),
-  BookOpen: (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-    </svg>
-  ),
-  /* thumbnail icons per course */
-  Bolt: (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="white" stroke="none" opacity="0.9"/>
-    </svg>
-  ),
-  Globe: (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
-      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-    </svg>
-  ),
-  Layers: (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
-    </svg>
-  ),
-  Trophy: (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="8 21 12 17 16 21"/><line x1="12" y1="17" x2="12" y2="11"/>
-      <path d="M7 4H4a2 2 0 0 0-2 2v4a5 5 0 0 0 5 5 5 5 0 0 0 5-5 5 5 0 0 0 5 5 5 5 0 0 0 5-5V6a2 2 0 0 0-2-2h-3"/>
-      <line x1="7" y1="4" x2="17" y2="4"/>
-    </svg>
-  ),
-  Atom: (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="1"/>
-      <path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5z"/>
-      <path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5z"/>
-    </svg>
-  ),
-  Code: (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
-    </svg>
-  ),
-  Database: (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
-      <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-    </svg>
-  ),
-  Git: (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>
-    </svg>
-  ),
-};
-
-/* ══════════════════════════════════════════════════════════════
+/* ═══════════════════════════════════════════════════════════════
    DATA
-══════════════════════════════════════════════════════════════ */
-const COURSES = [
-  { id:1,  title:"Data Structures & Algorithms", subtitle:"Arrays · Trees · Graphs · DP",         category:"DSA",          lessons:48, quizzes:12, duration:"24h", progress:65,  completed:false, lastActivity:"Today, 10:30 am",   gradient:"linear-gradient(135deg,#4338ca,#7c3aed)", thumbIcon: Icon.Bolt     },
-  { id:2,  title:"Full-Stack Web Development",    subtitle:"React · Node · MongoDB",               category:"Web Dev",      lessons:72, quizzes:18, duration:"40h", progress:30,  completed:false, lastActivity:"Yesterday, 9:15 am", gradient:"linear-gradient(135deg,#0369a1,#4f46e5)", thumbIcon: Icon.Globe    },
-  { id:3,  title:"System Design",                 subtitle:"Architecture · Scaling · Caching",     category:"Architecture", lessons:32, quizzes:8,  duration:"18h", progress:20,  completed:false, lastActivity:"2 days ago",         gradient:"linear-gradient(135deg,#be185d,#ea580c)", thumbIcon: Icon.Layers   },
-  { id:4,  title:"Competitive Programming",       subtitle:"LeetCode · Codeforces · AtCoder",      category:"DSA",          lessons:56, quizzes:14, duration:"30h", progress:10,  completed:false, lastActivity:"3 days ago",         gradient:"linear-gradient(135deg,#047857,#0369a1)", thumbIcon: Icon.Trophy   },
-  { id:5,  title:"React.js Deep Dive",            subtitle:"Hooks · Context · Performance",        category:"Web Dev",      lessons:40, quizzes:10, duration:"22h", progress:80,  completed:false, lastActivity:"Today, 11:00 am",    gradient:"linear-gradient(135deg,#b45309,#dc2626)", thumbIcon: Icon.Atom     },
-  { id:6,  title:"Python for Beginners",          subtitle:"Syntax · OOP · Libraries",             category:"Programming",  lessons:36, quizzes:9,  duration:"16h", progress:50,  completed:false, lastActivity:"4 days ago",         gradient:"linear-gradient(135deg,#c2410c,#ca8a04)", thumbIcon: Icon.Code     },
-  { id:7,  title:"SQL & Database Design",         subtitle:"Queries · Joins · Optimisation",       category:"Database",     lessons:28, quizzes:7,  duration:"14h", progress:100, completed:true,  lastActivity:"Oct 20",             gradient:"linear-gradient(135deg,#6d28d9,#be185d)", thumbIcon: Icon.Database },
-  { id:8,  title:"Git & GitHub Mastery",          subtitle:"Branching · PRs · CI/CD",              category:"DevOps",       lessons:20, quizzes:5,  duration:"8h",  progress:100, completed:true,  lastActivity:"Oct 18",             gradient:"linear-gradient(135deg,#374151,#4b5563)", thumbIcon: Icon.Git      },
+═══════════════════════════════════════════════════════════════ */
+const INITIAL_COURSES = [
+  {
+    id: 1,
+    t: "Data Structures & Algorithms",
+    cat: "DSA",
+    top: "Arrays · Trees · Graphs · DP",
+    n: 48,
+    q: 12,
+    h: 24,
+    done: 31,
+    last: "Today, 10:30 am",
+    o: 1,
+    ic: "bolt",
+    g: ["#4f46e5", "#7c3aed"],
+    mods: [
+      "Arrays & strings",
+      "Linked lists & stacks",
+      "Trees & graphs",
+      "Dynamic programming",
+    ],
+  },
+  {
+    id: 2,
+    t: "Full-Stack Web Development",
+    cat: "Web Dev",
+    top: "React · Node · MongoDB",
+    n: 72,
+    q: 18,
+    h: 40,
+    done: 22,
+    last: "Yesterday, 9:15 am",
+    o: 3,
+    ic: "globe",
+    g: ["#0891b2", "#2563eb"],
+    mods: [
+      "HTML, CSS & JavaScript",
+      "React frontend",
+      "Node & APIs",
+      "Databases & deployment",
+    ],
+  },
+  {
+    id: 3,
+    t: "System Design",
+    cat: "Architecture",
+    top: "Architecture · Scaling · Caching",
+    n: 32,
+    q: 8,
+    h: 18,
+    done: 6,
+    last: "2 days ago",
+    o: 4,
+    ic: "layers",
+    g: ["#be185d", "#ea580c"],
+    mods: ["Fundamentals", "Scaling", "Caching & queues", "Case studies"],
+  },
+  {
+    id: 4,
+    t: "Competitive Programming",
+    cat: "DSA",
+    top: "LeetCode · Codeforces · AtCoder",
+    n: 56,
+    q: 14,
+    h: 30,
+    done: 6,
+    last: "3 days ago",
+    o: 5,
+    ic: "cup",
+    g: ["#059669", "#0369a1"],
+    mods: [
+      "Contest basics",
+      "Number theory",
+      "Graph algorithms",
+      "Advanced DP",
+    ],
+  },
+  {
+    id: 5,
+    t: "React.js Deep Dive",
+    cat: "Web Dev",
+    top: "Hooks · Context · Performance",
+    n: 40,
+    q: 10,
+    h: 22,
+    done: 32,
+    last: "Today, 11:00 am",
+    o: 0,
+    ic: "atom",
+    g: ["#0ea5e9", "#6366f1"],
+    mods: ["Hooks", "Context & state", "Performance", "Testing"],
+  },
+  {
+    id: 6,
+    t: "Python for Beginners",
+    cat: "Programming",
+    top: "Syntax · OOP · Libraries",
+    n: 36,
+    q: 9,
+    h: 16,
+    done: 18,
+    last: "4 days ago",
+    o: 6,
+    ic: "code",
+    g: ["#ca8a04", "#16a34a"],
+    mods: ["Syntax", "OOP", "Libraries", "Projects"],
+  },
+  {
+    id: 7,
+    t: "Git & GitHub Essentials",
+    cat: "Tools",
+    top: "Branching · PRs · Workflows",
+    n: 20,
+    q: 5,
+    h: 8,
+    done: 20,
+    last: "2 weeks ago",
+    o: 20,
+    ic: "git",
+    g: ["#475569", "#1e293b"],
+    mods: ["Basics", "Branching", "Pull requests", "Workflows"],
+  },
+  {
+    id: 8,
+    t: "SQL Fundamentals",
+    cat: "Database",
+    top: "Queries · Joins · Indexing",
+    n: 30,
+    q: 8,
+    h: 12,
+    done: 30,
+    last: "1 month ago",
+    o: 40,
+    ic: "db",
+    g: ["#7c3aed", "#db2777"],
+    mods: ["Queries", "Joins", "Aggregation", "Indexing"],
+  },
+  {
+    id: 9,
+    t: "Node.js Masterclass",
+    cat: "Backend",
+    top: "Express · REST · Auth",
+    n: 44,
+    q: 11,
+    h: 26,
+    done: 0,
+    last: "",
+    o: 99,
+    ic: "cpu",
+    g: ["#15803d", "#0d9488"],
+    mods: ["Node basics", "Express", "Auth & security", "Production"],
+    ex: 1,
+  },
+  {
+    id: 10,
+    t: "TypeScript in Practice",
+    cat: "Web Dev",
+    top: "Types · Generics · Tooling",
+    n: 28,
+    q: 7,
+    h: 14,
+    done: 0,
+    last: "",
+    o: 99,
+    ic: "code",
+    g: ["#1d4ed8", "#0891b2"],
+    mods: ["Types", "Generics", "Utility types", "Tooling"],
+    ex: 1,
+  },
+  {
+    id: 11,
+    t: "Operating Systems Core",
+    cat: "CS Core",
+    top: "Processes · Memory · Files",
+    n: 38,
+    q: 10,
+    h: 20,
+    done: 0,
+    last: "",
+    o: 99,
+    ic: "cloud",
+    g: ["#9333ea", "#4f46e5"],
+    mods: ["Processes", "Memory", "Concurrency", "File systems"],
+    ex: 1,
+  },
 ];
 
-const enrolled  = COURSES.filter(c => c.progress < 100);
-const completed = COURSES.filter(c => c.progress === 100);
-
-/* ══════════════════════════════════════════════════════════════
-   PRIMITIVES
-══════════════════════════════════════════════════════════════ */
-function ProgressRing({ pct, size = 34, stroke = 3 }) {
-  const r    = (size - stroke) / 2;
-  const circ = 2 * Math.PI * r;
-  const fill = (pct / 100) * circ;
-  const color = pct === 100 ? T.green : T.accentText;
-  return (
-    <svg width={size} height={size} style={{ transform: "rotate(-90deg)", flexShrink: 0 }}>
-      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={T.border} strokeWidth={stroke}/>
-      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={stroke}
-        strokeDasharray={`${fill} ${circ}`} strokeLinecap="round"
-        style={{ transition: "stroke-dasharray 0.6s ease" }}/>
-    </svg>
-  );
-}
-
-function LinearBar({ pct }) {
-  return (
-    <div className="w-full rounded-full overflow-hidden" style={{ height: 3, background: T.border }}>
-      <div
-        className="h-full rounded-full"
-        style={{
-          width: `${pct}%`,
-          background: pct === 100
-            ? `linear-gradient(90deg,${T.green},#10b981)`
-            : `linear-gradient(90deg,${T.accent},#a78bfa)`,
-          transition: "width 0.6s ease",
-        }}
-      />
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════════
-   STAT STRIP
-══════════════════════════════════════════════════════════════ */
-const STATS = [
-  { label: "Enrolled",    value: enrolled.length,                                                icon: Icon.Book,  color: T.accentText },
-  { label: "Completed",   value: completed.length,                                               icon: Icon.Check, color: T.green      },
-  { label: "In Progress", value: enrolled.filter(c => c.progress > 0).length,                   icon: Icon.Play,  color: T.amber      },
-  { label: "Total Hours", value: `${COURSES.reduce((a,c) => a + parseInt(c.duration), 0)}h`,    icon: Icon.Clock, color: T.sky        },
+const WEEK = [
+  ["M", 1.5],
+  ["T", 2],
+  ["W", 0.5],
+  ["T", 2.5],
+  ["F", 1],
+  ["S", 3],
+  ["S", 2],
 ];
+const GOAL = 2;
 
-function StatStrip() {
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {STATS.map(({ label, value, icon, color }) => (
-        <div
-          key={label}
-          className="flex items-center gap-3 px-4 py-3.5 rounded-2xl"
-          style={{ background: T.surface, border: `1px solid ${T.border}` }}
-        >
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{ background: `${color}18`, color }}
-          >
-            {icon}
-          </div>
-          <div>
-            <p className="text-white font-bold text-[20px] leading-none">{value}</p>
-            <p className="text-[11px] mt-0.5" style={{ color: T.muted }}>{label}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+/* ═══════════════════════════════════════════════════════════════
+   ICONS
+═══════════════════════════════════════════════════════════════ */
+const Icon = ({ children }) => (
+  <svg className="ic" viewBox="0 0 24 24">
+    {children}
+  </svg>
+);
+
+const PATHS = {
+  bolt: <path d="M13 2L4 14h7l-1 8 9-12h-7z" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+    </>
+  ),
+  layers: (
+    <>
+      <path d="M12 3l9 5-9 5-9-5z" />
+      <path d="M3 13l9 5 9-5" />
+    </>
+  ),
+  code: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" />,
+  atom: (
+    <>
+      <circle cx="12" cy="12" r="2" />
+      <ellipse cx="12" cy="12" rx="10" ry="4" />
+      <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" />
+      <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)" />
+    </>
+  ),
+  cup: (
+    <path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4v1a3 3 0 003 3M16 6h4v1a3 3 0 01-3 3M12 13v4M8 20h8" />
+  ),
+  db: (
+    <>
+      <ellipse cx="12" cy="6" rx="8" ry="3" />
+      <path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+    </>
+  ),
+  git: (
+    <>
+      <circle cx="6" cy="5" r="2" />
+      <circle cx="6" cy="19" r="2" />
+      <circle cx="18" cy="9" r="2" />
+      <path d="M6 7v10M18 11c0 4-6 3-12 6" />
+    </>
+  ),
+  cloud: <path d="M7 18a4 4 0 010-8 5 5 0 019.5-1A4.5 4.5 0 0117 18z" />,
+  cpu: (
+    <>
+      <rect x="6" y="6" width="12" height="12" rx="2" />
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+    </>
+  ),
+  book: <path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z" />,
+  chk: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8 12l3 3 5-6" />
+    </>
+  ),
+  play: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M10 8l6 4-6 4z" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17v.01" />
+    </>
+  ),
+  x: <path d="M6 6l12 12M18 6L6 18" />,
+  arr: <path d="M5 12h14M13 6l6 6-6 6" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </>
+  ),
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════════════════════ */
+const pct = (c) => Math.round((c.done / c.n) * 100);
+const isDone = (c) => c.done >= c.n;
+const isMine = (c) => !c.ex;
+
+function nextLessonOf(c) {
+  const per = Math.floor(c.n / 4);
+  let left = c.done;
+  for (let i = 0; i < 4; i++) {
+    const sz = i === 3 ? c.n - per * 3 : per;
+    if (left < sz) return { i, l: left + 1, sz };
+    left -= sz;
+  }
+  return { i: 3, l: c.n, sz: c.n - per * 3 };
 }
 
-/* ══════════════════════════════════════════════════════════════
-   COURSE CARD
-══════════════════════════════════════════════════════════════ */
-function CourseCard({ course }) {
-  const done   = course.progress === 100;
-  const inProg = course.progress > 0 && !done;
-  const [hov, setHov] = useState(false);
-  const navigate = useNavigate();
-
-  return (
-    <article
-      onMouseEnter={() => setHov(true)}
-      onMouseLeave={() => setHov(false)}
-      className="flex flex-col rounded-2xl overflow-hidden"
-      style={{
-        background: T.surface,
-        border:     `1px solid ${hov ? "rgba(124,58,237,0.3)" : T.border}`,
-        transform:  hov ? "translateY(-2px)" : "translateY(0)",
-        boxShadow:  hov ? "0 16px 48px rgba(0,0,0,0.32)" : "none",
-        transition: "all 0.2s ease",
-      }}
-    >
-      {/* Thumbnail */}
-      <div
-        className="relative flex items-center justify-center flex-shrink-0"
-        style={{ height: 108, background: course.gradient }}
-      >
-        <div style={{ opacity: 0.92, filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.35))" }}>
-          {course.thumbIcon}
-        </div>
-
-        {/* Category */}
-        <span
-          className="absolute bottom-2.5 left-3 text-[10px] font-semibold px-2 py-0.5 rounded-md"
-          style={{ background: "rgba(0,0,0,0.4)", color: "rgba(255,255,255,0.88)", backdropFilter: "blur(6px)" }}
-        >
-          {course.category}
-        </span>
-
-        {/* Done badge */}
-        {done && (
-          <span
-            className="absolute top-2.5 right-2.5 flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md"
-            style={{ background: "rgba(52,211,153,0.22)", color: T.green, backdropFilter: "blur(6px)" }}
-          >
-            {Icon.CheckSmall} Completed
-          </span>
-        )}
-      </div>
-
-      {/* Body */}
-      <div className="flex flex-col flex-1 gap-3 p-4">
-        {/* Title */}
-        <div>
-          <h3
-            className="font-semibold text-[13.5px] leading-snug transition-colors duration-200"
-            style={{ color: hov ? T.accentText : "#fff" }}
-          >
-            {course.title}
-          </h3>
-          <p className="text-[11px] mt-0.5" style={{ color: T.faint }}>{course.subtitle}</p>
-        </div>
-
-        {/* Meta */}
-        <div className="flex items-center gap-3 flex-wrap">
-          {[
-            { label: `${course.lessons} Lessons`, icon: Icon.Lesson   },
-            { label: `${course.quizzes} Quizzes`, icon: Icon.Quiz     },
-            { label: course.duration,              icon: Icon.Duration },
-          ].map(({ label, icon }) => (
-            <span key={label} className="flex items-center gap-1.5 text-[10.5px]" style={{ color: T.muted }}>
-              <span style={{ color: T.faint }}>{icon}</span>{label}
-            </span>
-          ))}
-        </div>
-
-        <div style={{ height: 1, background: T.border }} />
-
-        {/* Progress */}
-        <div className="flex items-center gap-3">
-          <div className="flex-1 flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10.5px]" style={{ color: T.faint }}>Progress</span>
-              <span className="text-[10.5px] font-bold" style={{ color: done ? T.green : T.accentText }}>
-                {course.progress}%
-              </span>
-            </div>
-            <LinearBar pct={course.progress} />
-          </div>
-          <ProgressRing pct={course.progress} />
-        </div>
-
-        {/* Last activity */}
-        <p className="text-[10px]" style={{ color: T.faint }}>
-          Last activity · {course.lastActivity}
-        </p>
-
-        {/* CTA */}
-        <button
-          onClick={() => navigate(`/dashboard/courses/${course.id}`)}
-          className="w-full mt-auto py-2 rounded-xl text-[12px] font-semibold
-                     transition-all duration-200 hover:opacity-85 active:scale-[0.98]"
-          style={
-            done
-              ? { background: T.greenSoft, color: T.green, border: `1px solid rgba(52,211,153,0.2)` }
-              : inProg
-              ? { background: T.accentSoft, color: T.accentText, border: `1px solid rgba(124,58,237,0.25)` }
-              : { background: `linear-gradient(135deg,${T.accent},#4f46e5)`, color: "#fff" }
-          }
-        >
-          {done ? "Review Course" : inProg ? "Continue Learning →" : "Start Course →"}
-        </button>
-      </div>
-    </article>
-  );
+function getModuleState(c) {
+  const per = Math.floor(c.n / 4);
+  let left = c.done;
+  return c.mods.map((m, i) => {
+    const sz = i === 3 ? c.n - per * 3 : per;
+    const d = Math.max(0, Math.min(sz, left));
+    left -= sz;
+    return { m, sz, d };
+  });
 }
 
-/* ══════════════════════════════════════════════════════════════
-   TAB BAR
-══════════════════════════════════════════════════════════════ */
-const TABS = [
-  { id: "enrolled",  label: "My Courses", count: enrolled.length  },
-  { id: "completed", label: "Completed",  count: completed.length },
-];
-
-function TabBar({ active, onChange }) {
-  return (
-    <div className="flex items-center gap-1" style={{ borderBottom: `1px solid ${T.border}` }}>
-      {TABS.map((tab) => {
-        const isActive = active === tab.id;
-        return (
-          <button
-            key={tab.id}
-            onClick={() => onChange(tab.id)}
-            className="relative flex items-center gap-2 px-4 pb-3 text-[13px] font-medium transition-colors duration-200"
-            style={{ color: isActive ? T.accentText : T.muted }}
-          >
-            {tab.label}
-            <span
-              className="px-1.5 py-0.5 rounded-md text-[10px] font-bold"
-              style={{
-                background: isActive ? T.accentSoft : T.surface,
-                color:      isActive ? T.accentText : T.faint,
-              }}
-            >
-              {tab.count}
-            </span>
-            {isActive && (
-              <span
-                className="absolute bottom-0 inset-x-0 rounded-t-full"
-                style={{ height: 2, background: T.accent }}
-              />
-            )}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════════
-   EMPTY STATE
-══════════════════════════════════════════════════════════════ */
-function EmptyState({ tab }) {
-  return (
-    <div
-      className="flex flex-col items-center justify-center py-24 rounded-2xl"
-      style={{ background: T.surface, border: `1px dashed ${T.border}` }}
-    >
-      <div
-        className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
-        style={{ background: T.accentSoft, color: T.accentText }}
-      >
-        {tab === "completed" ? Icon.GraduationCap : Icon.BookOpen}
-      </div>
-      <p className="text-[14px] font-semibold" style={{ color: T.muted }}>
-        {tab === "completed" ? "No completed courses yet" : "No enrolled courses"}
-      </p>
-      <p className="text-[12px] mt-1.5 text-center max-w-xs" style={{ color: T.faint }}>
-        {tab === "completed"
-          ? "Keep learning — completed courses appear here."
-          : "Enroll in a course to start your journey."}
-      </p>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════════
-   PAGE
-══════════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════
+   COURSES PAGE
+═══════════════════════════════════════════════════════════════ */
 export default function CoursesPage() {
-  const [tab, setTab] = useState("enrolled");
-  const list = tab === "enrolled" ? enrolled : completed;
+  const [courses, setCourses] = useState(INITIAL_COURSES);
+  const [tab, setTab] = useState("My courses");
+  const [cat, setCat] = useState("All");
+  const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState(null);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpenId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const counts = useMemo(() => {
+    const active = courses.filter((c) => isMine(c) && !isDone(c));
+    const completed = courses.filter((c) => isMine(c) && isDone(c));
+    const explore = courses.filter((c) => c.ex);
+    const hrs = Math.round(
+      courses.filter(isMine).reduce((a, c) => a + (c.h * c.done) / c.n, 0)
+    );
+    return { active, completed, explore, hrs };
+  }, [courses]);
+
+  const resumeCourse = useMemo(
+    () =>
+      [...counts.active].sort((a, b) => a.o - b.o)[0] ?? null,
+    [counts.active]
+  );
+
+  const categories = useMemo(
+    () => ["All", ...new Set(courses.map((c) => c.cat))],
+    [courses]
+  );
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return courses
+      .filter((c) => {
+        const inTab =
+          tab === "Explore"
+            ? c.ex
+            : tab === "Completed"
+              ? isMine(c) && isDone(c)
+              : isMine(c) && !isDone(c);
+        return (
+          inTab &&
+          (cat === "All" || c.cat === cat) &&
+          `${c.t} ${c.top}`.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => a.o - b.o);
+  }, [courses, tab, cat, query]);
+
+  const openCourse = useMemo(
+    () => courses.find((c) => c.id === openId) ?? null,
+    [courses, openId]
+  );
+
+  const handleCardAction = (c) => {
+    if (c.ex) {
+      setCourses((prev) =>
+        prev.map((x) =>
+          x.id === c.id ? { ...x, ex: 0, o: -1, last: "Just now" } : x
+        )
+      );
+    }
+    setOpenId(c.id);
+  };
+
+  const handleCompleteNext = (id) => {
+    setCourses((prev) =>
+      prev.map((x) =>
+        x.id === id && x.done < x.n
+          ? { ...x, done: x.done + 1, o: -1, last: "Just now" }
+          : x
+      )
+    );
+  };
+
+  const weekTotal = WEEK.reduce((a, w) => a + w[1], 0);
+  const maxWeek = 3;
+
+  const statItems = [
+    {
+      val: counts.active.length + counts.completed.length,
+      label: "Enrolled",
+      icon: PATHS.book,
+      color: "var(--b)",
+    },
+    {
+      val: counts.completed.length,
+      label: "Completed",
+      icon: PATHS.chk,
+      color: "var(--e)",
+    },
+    {
+      val: counts.active.length,
+      label: "In progress",
+      icon: PATHS.play,
+      color: "var(--m)",
+    },
+    {
+      val: `${counts.hrs}h`,
+      label: "Learned so far",
+      icon: PATHS.clock,
+      color: "var(--acc)",
+    },
+  ];
 
   return (
-    <div className="flex flex-col gap-6 pb-6">
+    <div className="hoh-courses">
+      <div className="wrap">
+        <div>
+          <h2>My learning</h2>
+          <div className="sub">Continue where you left off.</div>
+        </div>
 
-      {/* Header */}
-      <div>
-        <h1 className="text-white font-bold text-xl tracking-tight">My Learning</h1>
-        <p className="text-[12.5px] mt-0.5" style={{ color: T.muted }}>
-          Continue where you left off
-        </p>
+        {/* ── Hero Row ─────────────────────────────────────────── */}
+        <section className="hero">
+          {resumeCourse ? (
+            (() => {
+              const n = nextLessonOf(resumeCourse);
+              return (
+                <div
+                  className="card resume"
+                  style={{
+                    "--g1": resumeCourse.g[0],
+                    "--g2": resumeCourse.g[1],
+                  }}
+                >
+                  <div className="glass">
+                    <Icon>{PATHS[resumeCourse.ic]}</Icon>
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div className="sub">
+                      Last active · {resumeCourse.last}
+                    </div>
+                    <h2>{resumeCourse.t}</h2>
+                    <div className="sub">
+                      Up next: {resumeCourse.mods[n.i]} · lesson {n.l} of {n.sz}
+                    </div>
+                    <div className="bar">
+                      <i style={{ width: `${pct(resumeCourse)}%` }} />
+                    </div>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => setOpenId(resumeCourse.id)}
+                    >
+                      Resume course <Icon>{PATHS.arr}</Icon>
+                    </button>
+                  </div>
+                </div>
+              );
+            })()
+          ) : (
+            <div
+              className="card resume"
+              style={{ "--g1": "#4f46e5", "--g2": "#7c3aed" }}
+            >
+              <div>
+                <h2>You are all caught up</h2>
+                <div className="sub">
+                  Pick your next course from Explore.
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="card">
+            <h3>This week</h3>
+            <div className="sub">
+              {weekTotal} hours · goal {GOAL}h a day
+            </div>
+            <div className="week">
+              {WEEK.map(([day, hrs], idx) => (
+                <div key={idx} title={`${hrs} hours`}>
+                  <i
+                    className={hrs >= GOAL ? "hit" : ""}
+                    style={{ height: `${Math.max((hrs / maxWeek) * 72, 6)}px` }}
+                  />
+                  <span>{day}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── Stats Strip ──────────────────────────────────────── */}
+        <section className="stats">
+          {statItems.map((s) => (
+            <div key={s.label} className="card stat" style={{ "--c": s.color }}>
+              <div className="sic">
+                <Icon>{s.icon}</Icon>
+              </div>
+              <div>
+                <b>{s.val}</b>
+                <span>{s.label}</span>
+              </div>
+            </div>
+          ))}
+        </section>
+
+        {/* ── Tabs, Search & Category Filters ──────────────────── */}
+        <div className="bar2">
+          <div className="tabs">
+            {[
+              ["My courses", counts.active.length],
+              ["Completed", counts.completed.length],
+              ["Explore", counts.explore.length],
+            ].map(([name, count]) => (
+              <button
+                key={name}
+                type="button"
+                className={tab === name ? "on" : ""}
+                onClick={() => setTab(name)}
+              >
+                {name}
+                <em>{count}</em>
+              </button>
+            ))}
+          </div>
+
+          <label className="inp">
+            <Icon>{PATHS.search}</Icon>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search courses or topics"
+            />
+          </label>
+
+          <div className="bar2">
+            {categories.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className={`fl${cat === c ? " on" : ""}`}
+                onClick={() => setCat(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* ── Course Cards Grid ────────────────────────────────── */}
+        <section className="grid">
+          {!filtered.length ? (
+            <div className="empty">
+              {tab === "Completed"
+                ? "Finish a course and it will show up here."
+                : "No courses match. Try a different search or category."}
+            </div>
+          ) : (
+            filtered.map((c) => {
+              const p = pct(c);
+              const ex = Boolean(c.ex);
+              return (
+                <article key={c.id} className="card cc">
+                  <div
+                    className="cov"
+                    style={{ "--g1": c.g[0], "--g2": c.g[1] }}
+                  >
+                    <Icon>{PATHS[c.ic]}</Icon>
+                    <span className="tg">{c.cat}</span>
+                    {isDone(c) && !ex && (
+                      <span className="st">Completed</span>
+                    )}
+                  </div>
+
+                  <div className="cb">
+                    <div>
+                      <h3>{c.t}</h3>
+                      <div className="sub">{c.top}</div>
+                    </div>
+
+                    <div className="meta">
+                      <span>
+                        <Icon>{PATHS.book}</Icon>
+                        {c.n} lessons
+                      </span>
+                      <span>
+                        <Icon>{PATHS.help}</Icon>
+                        {c.q} quizzes
+                      </span>
+                      <span>
+                        <Icon>{PATHS.clock}</Icon>
+                        {c.h}h
+                      </span>
+                    </div>
+
+                    {!ex && (
+                      <div className="pr">
+                        <div className="l">
+                          <div>
+                            <span>Progress</span>
+                            <b>{p}%</b>
+                          </div>
+                          <div className="track">
+                            <i style={{ width: `${p}%` }} />
+                          </div>
+                        </div>
+                        <div className="ring" style={{ "--p": p }}>
+                          <i>{p}%</i>
+                        </div>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      className="go"
+                      onClick={() => handleCardAction(c)}
+                    >
+                      {ex
+                        ? "Enroll for free"
+                        : isDone(c)
+                          ? "Review course"
+                          : "Continue learning"}
+                    </button>
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </section>
       </div>
 
-      {/* Stats */}
-      <StatStrip />
+      {/* ── Slide-over Course Drawer ──────────────────────────── */}
+      <div
+        className={`ov${openCourse ? " on" : ""}`}
+        onClick={() => setOpenId(null)}
+      />
+      <aside
+        className={`dr${openCourse ? " on" : ""}`}
+        aria-label="Course details"
+      >
+        {openCourse &&
+          (() => {
+            const c = openCourse;
+            const n = nextLessonOf(c);
+            const ms = getModuleState(c);
+            const p = pct(c);
+            const finished = isDone(c);
 
-      {/* Tabs */}
-      <TabBar active={tab} onChange={setTab} />
+            return (
+              <>
+                <button
+                  type="button"
+                  className="x"
+                  aria-label="Close"
+                  onClick={() => setOpenId(null)}
+                >
+                  <Icon>{PATHS.x}</Icon>
+                </button>
 
-      {/* Grid */}
-      {list.length === 0 ? (
-        <EmptyState tab={tab} />
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {list.map(c => <CourseCard key={c.id} course={c} />)}
-        </div>
-      )}
+                <div
+                  className="cov"
+                  style={{ "--g1": c.g[0], "--g2": c.g[1] }}
+                >
+                  <Icon>{PATHS[c.ic]}</Icon>
+                  <span className="tg">{c.cat}</span>
+                </div>
+
+                <div className="dd">
+                  <div>
+                    <h2 style={{ fontSize: 22 }}>{c.t}</h2>
+                    <div className="sub">{c.top}</div>
+                  </div>
+
+                  <div className="meta">
+                    <span>
+                      <Icon>{PATHS.book}</Icon>
+                      {c.n} lessons
+                    </span>
+                    <span>
+                      <Icon>{PATHS.help}</Icon>
+                      {c.q} quizzes
+                    </span>
+                    <span>
+                      <Icon>{PATHS.clock}</Icon>
+                      {c.h}h
+                    </span>
+                  </div>
+
+                  <div className="pr" style={{ border: 0, padding: 0 }}>
+                    <div className="l">
+                      <div>
+                        <span>
+                          {c.done} of {c.n} lessons done
+                        </span>
+                        <b>{p}%</b>
+                      </div>
+                      <div className="track">
+                        <i style={{ width: `${p}%` }} />
+                      </div>
+                    </div>
+                  </div>
+
+                  {finished ? (
+                    <div className="mod nx">
+                      <div className="dot ok">✓</div>
+                      <div>
+                        <b>Course complete</b>
+                        <small>
+                          Add it to your Education tab as a certification.
+                        </small>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn p"
+                      style={{ justifyContent: "center" }}
+                      onClick={() => handleCompleteNext(c.id)}
+                    >
+                      <Icon>{PATHS.play}</Icon> Complete next lesson
+                    </button>
+                  )}
+
+                  <h3>Syllabus</h3>
+                  {ms.map((m, i) => {
+                    const isNext = !finished && i === n.i;
+                    const modDone = m.d === m.sz;
+                    return (
+                      <div
+                        key={m.m}
+                        className={`mod${isNext ? " nx" : ""}`}
+                      >
+                        <div className={`dot${modDone ? " ok" : ""}`}>
+                          {modDone ? "✓" : i + 1}
+                        </div>
+                        <div style={{ flex: 1 }}>
+                          <b>{m.m}</b>
+                          <small>
+                            {m.d}/{m.sz} lessons
+                            {isNext ? ` · up next: lesson ${n.l}` : ""}
+                          </small>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            );
+          })()}
+      </aside>
     </div>
   );
 }

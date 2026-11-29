@@ -1,0 +1,592 @@
+.hoh-jobs {
+  --bg: #09090b;
+  --card: #111114;
+  --card2: #17171b;
+  --line: #232329;
+  --tx: #f5f5f7;
+  --mu: #8d8d98;
+  --pri: #fff;
+  --on: #09090b;
+  --acc: #8b7cf6;
+  --e: #34d399;
+  --m: #fbbf24;
+  --h: #fb7185;
+  --b: #38bdf8;
+  color: var(--tx);
+  font: 500 14px/1.5 Manrope, system-ui, sans-serif;
+}
+
+.hoh-jobs * {
+  box-sizing: border-box;
+}
+
+.hoh-jobs button,
+.hoh-jobs input,
+.hoh-jobs select {
+  font: inherit;
+  color: inherit;
+}
+
+.hoh-jobs button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.hoh-jobs :focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.hoh-jobs .ic {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.hoh-jobs .wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 16px 56px;
+  display: grid;
+  gap: 16px;
+}
+
+.hoh-jobs .card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px;
+}
+
+.hoh-jobs .head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.hoh-jobs .head h2 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.hoh-jobs .sub {
+  color: var(--mu);
+  font-size: 13px;
+}
+
+.hoh-jobs .stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.hoh-jobs .stat {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 18px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--c) 9%, var(--card)),
+    var(--card) 65%
+  );
+}
+
+.hoh-jobs .sic {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c) 16%, var(--card));
+  color: var(--c);
+}
+
+.hoh-jobs .stat b {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.hoh-jobs .stat span {
+  color: var(--mu);
+  font-size: 12.5px;
+}
+
+.hoh-jobs .bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.hoh-jobs .tabs {
+  display: inline-flex;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 4px;
+  flex-wrap: wrap;
+}
+
+.hoh-jobs .tabs button {
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--mu);
+  font-weight: 600;
+}
+
+.hoh-jobs .tabs button.on {
+  background: var(--pri);
+  color: var(--on);
+}
+
+.hoh-jobs .inp {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--mu);
+  min-width: 220px;
+  flex: 1;
+  max-width: 340px;
+}
+
+.hoh-jobs .inp input {
+  background: none;
+  border: 0;
+  outline: 0;
+  width: 100%;
+  color: var(--tx);
+}
+
+.hoh-jobs select {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.hoh-jobs .fl {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font-size: 12.5px;
+  color: var(--mu);
+  cursor: pointer;
+  user-select: none;
+}
+
+.hoh-jobs .fl.on {
+  border-color: var(--acc);
+  color: var(--tx);
+  background: color-mix(in srgb, var(--acc) 14%, var(--card));
+}
+
+.hoh-jobs .grid {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.hoh-jobs .list {
+  display: grid;
+  gap: 10px;
+}
+
+.hoh-jobs .job {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  text-align: left;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+
+.hoh-jobs .job:hover {
+  border-color: color-mix(in srgb, var(--acc) 50%, var(--line));
+}
+
+.hoh-jobs .job.on {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 8%, var(--card));
+}
+
+.hoh-jobs .lg {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+  flex: none;
+}
+
+.hoh-jobs .job .t {
+  flex: 1;
+  min-width: 0;
+}
+
+.hoh-jobs .job b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hoh-jobs .job small {
+  color: var(--mu);
+  font-size: 12.5px;
+  display: block;
+}
+
+.hoh-jobs .job .sal {
+  color: var(--e);
+  font-weight: 700;
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.hoh-jobs .ring {
+  --p: 70;
+  --c: var(--acc);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--card2) 0);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.hoh-jobs .ring i {
+  font-style: normal;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.hoh-jobs .ring.big {
+  width: 92px;
+  height: 92px;
+}
+
+.hoh-jobs .ring.big i {
+  width: 74px;
+  height: 74px;
+  font-size: 22px;
+}
+
+.hoh-jobs .pill {
+  display: inline-block;
+  border-radius: 8px;
+  padding: 1px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  margin-left: 4px;
+}
+
+.hoh-jobs .p-Interview {
+  color: var(--e);
+  border-color: color-mix(in srgb, var(--e) 40%, var(--line));
+}
+
+.hoh-jobs .p-Applied {
+  color: var(--b);
+  border-color: color-mix(in srgb, var(--b) 40%, var(--line));
+}
+
+.hoh-jobs .p-Shortlisted {
+  color: var(--m);
+  border-color: color-mix(in srgb, var(--m) 40%, var(--line));
+}
+
+.hoh-jobs .p-Rejected {
+  color: var(--h);
+  border-color: color-mix(in srgb, var(--h) 40%, var(--line));
+}
+
+.hoh-jobs .det {
+  position: sticky;
+  top: 12px;
+  display: grid;
+  gap: 18px;
+}
+
+.hoh-jobs .dh {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.hoh-jobs .dh .lg {
+  width: 56px;
+  height: 56px;
+  font-size: 20px;
+  border-radius: 16px;
+}
+
+.hoh-jobs .dh h3 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hoh-jobs .tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hoh-jobs .tag {
+  border: 1px solid var(--line);
+  background: var(--card2);
+  border-radius: 9px;
+  padding: 3px 10px;
+  font-size: 12.5px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.hoh-jobs .tag.ok {
+  color: var(--e);
+  border-color: color-mix(in srgb, var(--e) 35%, var(--line));
+}
+
+.hoh-jobs .tag.no {
+  color: var(--m);
+  border-color: color-mix(in srgb, var(--m) 35%, var(--line));
+}
+
+.hoh-jobs .btn {
+  background: var(--pri);
+  color: var(--on);
+  border-radius: 12px;
+  padding: 9px 16px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.hoh-jobs .btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.hoh-jobs .ghost {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hoh-jobs .ghost.on {
+  color: var(--acc);
+  border-color: var(--acc);
+}
+
+.hoh-jobs h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.hoh-jobs h4 .ic {
+  color: var(--acc);
+  width: 16px;
+  height: 16px;
+}
+
+.hoh-jobs ul.pts {
+  padding-left: 18px;
+  color: var(--mu);
+  display: grid;
+  gap: 5px;
+  list-style: disc;
+}
+
+.hoh-jobs .kv {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.hoh-jobs .kv div {
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.hoh-jobs .kv span {
+  display: block;
+  color: var(--mu);
+  font-size: 12px;
+}
+
+.hoh-jobs .kv b {
+  font-size: 13.5px;
+}
+
+.hoh-jobs .meter {
+  height: 8px;
+  border-radius: 9px;
+  background: var(--card2);
+  overflow: hidden;
+}
+
+.hoh-jobs .meter i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--e);
+}
+
+.hoh-jobs .mrow {
+  display: grid;
+  grid-template-columns: 140px 1fr 50px;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.hoh-jobs .gap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card2);
+  margin-bottom: 8px;
+}
+
+.hoh-jobs .gap small {
+  color: var(--mu);
+  display: block;
+}
+
+.hoh-jobs .tl {
+  border-left: 2px solid var(--line);
+  margin-left: 7px;
+  padding-left: 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.hoh-jobs .step {
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.hoh-jobs .step::before {
+  content: "";
+  position: absolute;
+  left: -28px;
+  top: 16px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 0 4px var(--card);
+}
+
+.hoh-jobs .step.fin::before {
+  background: var(--e);
+}
+
+.hoh-jobs .step .r {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hoh-jobs .step small {
+  color: var(--mu);
+}
+
+.hoh-jobs .up {
+  color: var(--e);
+  font-weight: 800;
+}
+
+.hoh-jobs .note {
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: var(--mu);
+  font-size: 13px;
+}
+
+.hoh-jobs .empty {
+  text-align: center;
+  color: var(--mu);
+  padding: 30px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+}
+
+@media (max-width: 1020px) {
+  .hoh-jobs .grid {
+    grid-template-columns: 1fr;
+  }
+  .hoh-jobs .det {
+    position: static;
+  }
+  .hoh-jobs .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hoh-jobs .kv {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .hoh-jobs .wrap {
+    padding: 8px 4px 40px;
+  }
+  .hoh-jobs .mrow {
+    grid-template-columns: 100px 1fr 44px;
+  }
+  .hoh-jobs .head h2 {
+    font-size: 24px;
+  }
+}

@@ -23,6 +23,29 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    role: {
+      type: String,
+      enum: ["user", "admin"],
+      default: "user",
+    },
+    status: {
+      type: String,
+      enum: ["Active", "Pending", "Suspended"],
+      default: "Active",
+    },
+    plan: {
+      type: String,
+      enum: ["Free", "Pro"],
+      default: "Free",
+    },
+    college: {
+      type: String,
+      default: "—",
+    },
+    solved: {
+      type: Number,
+      default: 0,
+    },
     avatar: {
       type: String,
       default: null,

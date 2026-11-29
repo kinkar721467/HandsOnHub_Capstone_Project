@@ -68,12 +68,12 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
         src={user.avatar}
         alt={user.username}
         className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover"
-        style={{ border: "2px solid rgba(124,58,237,0.5)" }}
+        style={{ border: "2px solid rgba(255,255,255,0.22)" }}
       />
     ) : (
       <div
         className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white text-sm font-bold"
-        style={{ background: "linear-gradient(135deg, #7c3aed, #4f46e5)", border: "2px solid rgba(124,58,237,0.5)" }}
+        style={{ background: "linear-gradient(135deg, #333, #1a1a1a)", border: "2px solid rgba(255,255,255,0.15)" }}
       >
         {initials}
       </div>
@@ -83,9 +83,9 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
     <header
       className="flex items-center h-[68px] px-4 sm:px-6 flex-shrink-0 gap-3"
       style={{
-        background: "rgba(22,13,46,0.8)",
+        background: "rgba(7,7,8,0.8)",
         backdropFilter: "blur(20px)",
-        borderBottom: "1px solid rgba(255,255,255,0.05)",
+        borderBottom: "1px solid rgba(255,255,255,0.07)",
       }}
     >
       {/* ── Mobile hamburger ─────────────────────────────── */}
@@ -113,7 +113,7 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
       <button
         onClick={onSidebarToggle}
         className="hidden md:flex items-center justify-center w-9 h-9 rounded-xl
-                   transition-all duration-200 hover:bg-purple-500/20 flex-shrink-0"
+                   transition-all duration-200 hover:bg-white/10 flex-shrink-0"
         style={{ color: "rgba(255,255,255,0.85)", border: "1px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.04)" }}
         title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
       >
@@ -141,7 +141,7 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-4 pr-10 py-2 text-sm text-white placeholder-gray-500 rounded-full outline-none
-                       transition-all duration-200 focus:ring-2 focus:ring-purple-500/30"
+                       transition-all duration-200 focus:ring-2 focus:ring-white/20"
             style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", width: 200 }}
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">
@@ -167,7 +167,7 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
           {profileOpen && (
             <div
               className="absolute right-0 top-[calc(100%+10px)] w-64 rounded-2xl py-2 z-50"
-              style={{ background: "#1a1232", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "0 20px 60px rgba(0,0,0,0.6)" }}
+              style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 20px 60px rgba(0,0,0,0.8)" }}
             >
               {/* User info */}
               <div className="px-4 py-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>

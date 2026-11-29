@@ -4,6 +4,7 @@ import sessionModel from "../models/session.model.js";
 import jwt          from "jsonwebtoken";
 import crypto       from "crypto";
 import config       from "../config/config.js";
+import { resolveUserRole } from "../middlewares/auth.middleware.js";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -94,8 +95,23 @@ export async function oauthLogin(req, res) {
       });
     }
 
+    if (user.status === "Suspended") {
+      return res.status(403).json({
+        message: "Your account has been suspended. Please contact support.",
+      });
+    }
+
+    const role = resolveUserRole(user);
+    if (role === "admin" && user.role !== "admin") {
+      user = await userModel.findByIdAndUpdate(
+        user._id,
+        { role: "admin" },
+        { new: true }
+      );
+    }
+
     // ── Create session ────────────────────────────────────────────
-    const refreshToken     = jwt.sign({ id: user._id }, config.JWT_SECRET, { expiresIn: "7d" });
+    const refreshToken     = jwt.sign({ id: user._id, role }, config.JWT_SECRET, { expiresIn: "7d" });
     const refreshTokenHash = hashString(refreshToken);
 
     const session = await sessionModel.create({
@@ -106,7 +122,7 @@ export async function oauthLogin(req, res) {
     });
 
     const accessToken = jwt.sign(
-      { id: user._id, sessionId: session._id },
+      { id: user._id, sessionId: session._id, role },
       config.JWT_SECRET,
       { expiresIn: "15m" }
     );
@@ -127,6 +143,7 @@ export async function oauthLogin(req, res) {
         avatar:   user.avatar,
         provider: user.provider,
         verified: user.verified,
+        role,
       },
       accessToken,
     });

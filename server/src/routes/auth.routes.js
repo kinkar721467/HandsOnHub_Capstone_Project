@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as authController  from "../controllers/auth.controller.js";
 import * as oauthController from "../controllers/oauth.controller.js";
+import { authenticate } from "../middlewares/auth.middleware.js";
 
 const authRouter = Router();
 
@@ -23,7 +24,7 @@ authRouter.post("/forgot-password",  authController.forgotPassword);
 authRouter.post("/reset-password",   authController.resetPassword);
 
 /** GET  /api/auth/get-me */
-authRouter.get("/get-me",            authController.getMe);
+authRouter.get("/get-me",            authenticate, authController.getMe);
 
 /** GET  /api/auth/refresh-token */
 authRouter.get("/refresh-token",     authController.refreshToken);

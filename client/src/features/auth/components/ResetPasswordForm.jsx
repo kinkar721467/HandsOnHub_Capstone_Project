@@ -39,13 +39,13 @@ export default function ResetPasswordForm({ email, onReset, onBack, toast }) {
 
   const inputCls = `w-full py-3 rounded-xl text-sm text-white placeholder-gray-600 bg-white/5
     border border-white/8 hover:border-white/15 transition-all duration-200
-    focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500`;
+    focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/30`;
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3.5">
       {email && (
         <p className="text-center text-sm text-gray-500">
-          Code sent to <span className="text-purple-400">{email}</span>
+          Code sent to <span className="text-gray-300">{email}</span>
         </p>
       )}
 

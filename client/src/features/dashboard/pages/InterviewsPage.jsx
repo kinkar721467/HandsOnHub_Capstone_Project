@@ -5,18 +5,18 @@ import { useAuth } from "../../auth/hooks/useAuth";
    DESIGN TOKENS
 ═══════════════════════════════════════════════════════════════ */
 const C = {
-  bg:          "#0f0c24",
-  surface:     "rgba(255,255,255,0.035)",
-  surfaceHov:  "rgba(255,255,255,0.055)",
-  border:      "rgba(255,255,255,0.07)",
-  borderHov:   "rgba(124,58,237,0.35)",
-  text:        "#f1f0ff",
-  muted:       "rgba(255,255,255,0.45)",
-  faint:       "rgba(255,255,255,0.18)",
-  accent:      "#7c3aed",
-  accentLight: "#a78bfa",
-  accentText:  "#c4b5fd",
-  accentGlow:  "rgba(124,58,237,0.15)",
+  bg:          "#050506",
+  surface:     "linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.015) 100%)",
+  surfaceHov:  "rgba(255,255,255,0.065)",
+  border:      "rgba(255,255,255,0.09)",
+  borderHov:   "rgba(255,255,255,0.22)",
+  text:        "#fafafa",
+  muted:       "rgba(255,255,255,0.62)",
+  faint:       "rgba(255,255,255,0.38)",
+  accent:      "#ffffff",
+  accentLight: "#f4f4f5",
+  accentText:  "#ffffff",
+  accentGlow:  "rgba(255,255,255,0.08)",
   green:       "#34d399",
   greenBg:     "rgba(52,211,153,0.1)",
   greenBorder: "rgba(52,211,153,0.2)",
@@ -178,7 +178,7 @@ function SecHead({ title, action, onAction }) {
 /* ═══════════════════════════════════════════════════════════════
    WAVEFORM ANIMATION
 ═══════════════════════════════════════════════════════════════ */
-function Waveform({ active, color = "#7c3aed" }) {
+function Waveform({ active, color = "rgba(255,255,255,0.7)" }) {
   const bars = [3, 6, 9, 12, 8, 14, 7, 11, 5, 10, 13, 6, 9, 4, 11, 8, 14, 6, 10, 7];
   return (
     <div className="flex items-center justify-center gap-0.5" style={{ height: 36 }}>
@@ -293,15 +293,15 @@ function InterviewRoom({ config, onEnd }) {
         {/* ── LEFT: AI Interviewer card ─────────────────────────── */}
         <div className="lg:col-span-2 flex flex-col gap-4">
           <div className="rounded-2xl p-6 flex flex-col items-center text-center relative overflow-hidden"
-            style={{ background: "linear-gradient(160deg,rgba(255,255,255,0.06) 0%,rgba(124,58,237,0.08) 100%)",
-              border: `1px solid ${aiTalking ? "rgba(124,58,237,0.5)" : C.border}`,
-              boxShadow: aiTalking ? "0 0 32px rgba(124,58,237,0.15)" : "none",
+            style={{ background: "linear-gradient(160deg,rgba(255,255,255,0.06) 0%,rgba(255,255,255,0.03) 100%)",
+              border: `1px solid ${aiTalking ? "rgba(255,255,255,0.3)" : C.border}`,
+              boxShadow: aiTalking ? "0 0 32px rgba(255,255,255,0.08)" : "none",
               transition: "all 0.3s ease", flex: 1 }}>
 
             {/* Glow ring when AI talks */}
             {aiTalking && (
               <div style={{ position:"absolute", top:0, left:0, right:0, bottom:0, borderRadius:16, pointerEvents:"none",
-                background:"radial-gradient(ellipse at 50% 0%,rgba(124,58,237,0.12),transparent 70%)" }}/>
+                background:"radial-gradient(ellipse at 50% 0%,rgba(255,255,255,0.06),transparent 70%)" }}/>
             )}
 
             {/* Company tag */}
@@ -314,16 +314,16 @@ function InterviewRoom({ config, onEnd }) {
             <div className="relative mb-5">
               <div className="rounded-full flex items-center justify-center"
                 style={{ width: 90, height: 90,
-                  background: "linear-gradient(135deg,rgba(124,58,237,0.3),rgba(79,70,229,0.3))",
-                  border: `3px solid ${aiTalking ? C.accentLight : "rgba(124,58,237,0.3)"}`,
-                  boxShadow: aiTalking ? "0 0 24px rgba(124,58,237,0.4)" : "none",
+                  background: "linear-gradient(135deg,rgba(255,255,255,0.1),rgba(255,255,255,0.05))",
+                  border: `3px solid ${aiTalking ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.15)"}`,
+                  boxShadow: aiTalking ? "0 0 24px rgba(255,255,255,0.15)" : "none",
                   transition: "all 0.3s ease" }}>
                 <Ic.Bot/>
               </div>
               {/* Speaking indicator */}
               {aiTalking && (
                 <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center"
-                  style={{ background: C.green, border: "2px solid #0f0c24" }}>
+                  style={{ background: C.green, border: "2px solid #0f0f0f" }}>
                   <div style={{ width:6, height:6, borderRadius:"50%", background:"#fff", animation:"pulse 1s ease infinite" }}/>
                 </span>
               )}
@@ -382,7 +382,7 @@ function InterviewRoom({ config, onEnd }) {
             style={{ background: userTalking ? C.greenBg : "rgba(255,255,255,0.025)",
               border: `1px solid ${userTalking ? C.greenBorder : C.border}`, transition: "all 0.3s" }}>
             <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold flex-shrink-0"
-              style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)", color:"#fff", fontSize:14 }}>
+              style={{ background: "linear-gradient(135deg,#2d2d2d,#1a1a1a)", color:"#fff", fontSize:14 }}>
               {userName.slice(0,2).toUpperCase()}
             </div>
             <div className="flex-1">
@@ -432,7 +432,7 @@ function InterviewRoom({ config, onEnd }) {
                 {/* Avatar */}
                 <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0 text-xs"
                   style={{ background: msg.from === "ai"
-                    ? "linear-gradient(135deg,#7c3aed,#4f46e5)"
+                    ? "linear-gradient(135deg,#2d2d2d,#1a1a1a)"
                     : "linear-gradient(135deg,#059669,#0369a1)",
                     color:"#fff", alignSelf:"flex-end" }}>
                   {msg.from === "ai" ? "AI" : userName.slice(0,2).toUpperCase()}
@@ -442,8 +442,8 @@ function InterviewRoom({ config, onEnd }) {
                 <div className={`flex flex-col gap-1 max-w-[75%] ${msg.from === "user" ? "items-end" : ""}`}>
                   <div className="rounded-2xl px-4 py-3"
                     style={{
-                      background:   msg.from === "ai" ? "rgba(124,58,237,0.12)" : "rgba(52,211,153,0.1)",
-                      border:       `1px solid ${msg.from === "ai" ? "rgba(124,58,237,0.2)" : "rgba(52,211,153,0.2)"}`,
+                      background:   msg.from === "ai" ? "rgba(255,255,255,0.05)" : "rgba(52,211,153,0.1)",
+                      border:       `1px solid ${msg.from === "ai" ? "rgba(255,255,255,0.1)" : "rgba(52,211,153,0.2)"}`,
                       borderBottomLeftRadius:  msg.from === "ai"   ? 4 : 16,
                       borderBottomRightRadius: msg.from === "user" ? 4 : 16,
                     }}>
@@ -458,9 +458,9 @@ function InterviewRoom({ config, onEnd }) {
             {aiTalking && (
               <div className="flex gap-3">
                 <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0 text-xs"
-                  style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)", color:"#fff" }}>AI</div>
+                  style={{ background: "linear-gradient(135deg,#2d2d2d,#1a1a1a)", color:"#fff" }}>AI</div>
                 <div className="rounded-2xl px-4 py-3 flex items-center gap-1.5"
-                  style={{ background: "rgba(124,58,237,0.12)", border: "1px solid rgba(124,58,237,0.2)" }}>
+                  style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}>
                   {[0,0.2,0.4].map((d,i) => (
                     <div key={i} className="w-2 h-2 rounded-full"
                       style={{ background: C.accentLight,
@@ -476,9 +476,9 @@ function InterviewRoom({ config, onEnd }) {
             <div className="flex gap-2 px-5 pb-2 overflow-x-auto">
               {quickReplies.map(r => (
                 <button key={r} onClick={() => handleUserReply(r)}
-                  className="flex-shrink-0 px-3 py-1.5 rounded-xl transition-all hover:border-purple-500/40"
+                  className="flex-shrink-0 px-3 py-1.5 rounded-xl transition-all hover:border-white/30"
                   style={{ fontSize: 11, fontWeight: 600, color: C.accentText,
-                    background: C.accentGlow, border: "1px solid rgba(124,58,237,0.2)" }}>
+                    background: C.accentGlow, border: "1px solid rgba(255,255,255,0.1)" }}>
                   {r}
                 </button>
               ))}
@@ -608,7 +608,7 @@ function SetupWizard({ onStart }) {
               </button>
               {showCo && (
                 <div className="absolute top-full left-0 right-0 mt-1 rounded-2xl overflow-hidden z-20"
-                  style={{ background:"#1a1232", border:`1px solid ${C.borderHov}`,
+                  style={{ background:"#171717", border:`1px solid ${C.borderHov}`,
                     boxShadow:"0 8px 32px rgba(0,0,0,0.5)", maxHeight:220, overflowY:"auto" }}>
                   <button onClick={() => { setSelCompany(""); setShowCo(false); }}
                     className="flex w-full px-4 py-2.5 text-left hover:bg-white/5 transition-colors"

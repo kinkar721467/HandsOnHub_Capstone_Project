@@ -9,6 +9,12 @@ import OverviewPage      from "../features/dashboard/pages/OverviewPage";
 import ToolsPage         from "../features/dashboard/pages/ToolsPage";
 import JobProfilesPage   from "../features/dashboard/pages/JobProfilesPage";
 import InterviewsPage    from "../features/dashboard/pages/InterviewsPage";
+import AdminLayout       from "../features/admin/layouts/AdminLayout";
+import AdminOverviewPage from "../features/admin/pages/AdminOverviewPage";
+import AdminUsersPage    from "../features/admin/pages/AdminUsersPage";
+import AdminCoursesPage  from "../features/admin/pages/AdminCoursesPage";
+import AdminJobsPage     from "../features/admin/pages/AdminJobsPage";
+import AdminSyncPage     from "../features/admin/pages/AdminSyncPage";
 import ProtectedRoute    from "./ProtectedRoute";
 
 /* Inline placeholder — no extra files needed */
@@ -43,6 +49,21 @@ export default function AppRouter() {
           <Route path="history"               element={<InterviewsPage />} />
           <Route path="settings"              element={<Placeholder label="Settings" />} />
           <Route path="profile"               element={<ProfilePage />} />
+        </Route>
+
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index           element={<AdminOverviewPage />} />
+          <Route path="users"    element={<AdminUsersPage />} />
+          <Route path="courses"  element={<AdminCoursesPage />} />
+          <Route path="jobs"     element={<AdminJobsPage />} />
+          <Route path="sync"     element={<AdminSyncPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/auth" replace />} />

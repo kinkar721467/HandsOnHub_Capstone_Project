@@ -4,18 +4,18 @@ import { useState, useRef, useEffect, useCallback } from "react";
    DESIGN TOKENS
 ═══════════════════════════════════════════════════════════════ */
 const C = {
-  bg:          "#0f0c24",
-  surface:     "rgba(255,255,255,0.035)",
-  surfaceHov:  "rgba(255,255,255,0.055)",
-  border:      "rgba(255,255,255,0.07)",
-  borderHov:   "rgba(124,58,237,0.35)",
-  text:        "#f1f0ff",
-  muted:       "rgba(255,255,255,0.45)",
-  faint:       "rgba(255,255,255,0.18)",
-  accent:      "#7c3aed",
-  accentLight: "#a78bfa",
-  accentText:  "#c4b5fd",
-  accentGlow:  "rgba(124,58,237,0.15)",
+  bg:          "#050506",
+  surface:     "linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.015) 100%)",
+  surfaceHov:  "rgba(255,255,255,0.065)",
+  border:      "rgba(255,255,255,0.09)",
+  borderHov:   "rgba(255,255,255,0.22)",
+  text:        "#fafafa",
+  muted:       "rgba(255,255,255,0.62)",
+  faint:       "rgba(255,255,255,0.38)",
+  accent:      "#ffffff",
+  accentLight: "#f4f4f5",
+  accentText:  "#ffffff",
+  accentGlow:  "rgba(255,255,255,0.08)",
   green:       "#34d399",
   greenBg:     "rgba(52,211,153,0.1)",
   greenBorder: "rgba(52,211,153,0.2)",
@@ -284,7 +284,7 @@ function CodingCompiler({ onBack }) {
               </button>
               {showDD && (
                 <div className="absolute top-full left-0 mt-1 rounded-xl overflow-hidden z-20"
-                  style={{ background:"#1a1232", border:`1px solid ${C.borderHov}`,
+                  style={{ background:"#171717", border:`1px solid ${C.borderHov}`,
                     boxShadow:"0 8px 24px rgba(0,0,0,0.5)", minWidth:160 }}>
                   {LANGUAGES.map(l => (
                     <button key={l.id} onClick={() => selectLang(l)}
@@ -381,9 +381,9 @@ function CodingCompiler({ onBack }) {
             <div className="flex flex-wrap gap-2">
               {["Hello World","Fibonacci","Factorial","Bubble Sort","Binary Search"].map(s => (
                 <button key={s}
-                  className="transition-all hover:border-purple-500/40"
+                  className="transition-all hover:border-white/25"
                   style={{ padding:"3px 10px", borderRadius:7, fontSize:11, fontWeight:600,
-                    color:C.accentText, background:C.accentGlow, border:`1px solid rgba(124,58,237,0.2)` }}>
+                    color:C.accentText, background:C.accentGlow, border:`1px solid rgba(255,255,255,0.12)` }}>
                   {s}
                 </button>
               ))}
@@ -428,10 +428,10 @@ function ECSimulator({ onBack }) {
     for (let y = 0; y < H; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
     /* Basic circuit lines */
-    ctx.strokeStyle = isShort ? "#f87171" : "#7c3aed";
+    ctx.strokeStyle = isShort ? "#f87171" : "rgba(255,255,255,0.85)";
     ctx.lineWidth = 2.5;
     ctx.shadowBlur = isShort ? 8 : 6;
-    ctx.shadowColor = isShort ? "#f87171" : "#7c3aed";
+    ctx.shadowColor = isShort ? "#f87171" : "rgba(255,255,255,0.4)";
 
     /* Top wire */
     ctx.beginPath(); ctx.moveTo(60, 60); ctx.lineTo(W - 60, 60); ctx.stroke();
@@ -461,7 +461,7 @@ function ECSimulator({ onBack }) {
 
     /* Current arrow (animated via opacity pulse) */
     if (!isShort) {
-      ctx.fillStyle = "#a78bfa"; ctx.font = "bold 11px sans-serif";
+      ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.font = "bold 11px sans-serif";
       ctx.fillText(`I = ${current.toFixed(3)}A`, W - 60 + 36, H / 2);
     }
 

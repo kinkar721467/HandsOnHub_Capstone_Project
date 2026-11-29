@@ -6,15 +6,15 @@ import { getCourse } from "../data/courseData";
    DESIGN TOKENS
 ────────────────────────────────────────────────────────────── */
 const T = {
-  bg:         "#13102b",
-  surface:    "rgba(255,255,255,0.04)",
-  surfaceHov: "rgba(255,255,255,0.07)",
+  bg:         "#050506",
+  surface:    "linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.015) 100%)",
+  surfaceHov: "rgba(255,255,255,0.075)",
   border:     "rgba(255,255,255,0.09)",
-  muted:      "rgba(255,255,255,0.38)",
-  faint:      "rgba(255,255,255,0.18)",
-  accent:     "#7c3aed",
-  accentSoft: "rgba(124,58,237,0.15)",
-  accentText: "#c4b5fd",
+  muted:      "rgba(255,255,255,0.62)",
+  faint:      "rgba(255,255,255,0.38)",
+  accent:     "#ffffff",
+  accentSoft: "rgba(255,255,255,0.08)",
+  accentText: "#ffffff",
   green:      "#34d399",
   greenSoft:  "rgba(52,211,153,0.12)",
   red:        "#f87171",
@@ -131,7 +131,7 @@ function VideoPlayer({ chapter, gradient }) {
           >
             <div
               className="h-full rounded-full"
-              style={{ width: `${progress}%`, background: `linear-gradient(90deg,${T.accent},#a78bfa)`, transition: "width 0.1s" }}
+              style={{ width: `${progress}%`, background: `linear-gradient(90deg,#ffffff,rgba(255,255,255,0.6))`, transition: "width 0.1s" }}
             />
           </div>
           <span className="text-[10px] tabular-nums" style={{ color: T.muted }}>{chapter.duration}</span>
@@ -176,7 +176,7 @@ function NotesTab({ chapter }) {
             <div className="flex items-center gap-3">
               <div
                 className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
-                style={{ background: `linear-gradient(135deg,${T.accent},#4f46e5)` }}
+                style={{ background: "linear-gradient(135deg,#2d2d2d,#1a1a1a)" }}
               >
                 {chapter.instructor?.name?.slice(0, 2) ?? "DM"}
               </div>
@@ -313,9 +313,9 @@ function QuizTab({ chapter }) {
         <button
           onClick={() => setSubmitted(true)}
           disabled={Object.keys(answers).length < quiz.length}
-          className="self-end px-6 py-2.5 rounded-xl text-[13px] font-semibold text-white
-                     transition-all hover:opacity-85 active:scale-[0.98] disabled:opacity-40"
-          style={{ background: `linear-gradient(135deg,${T.accent},#4f46e5)` }}
+          className="self-end px-6 py-2.5 rounded-xl text-[13px] font-semibold text-[#09090b]
+                     transition-all hover:bg-zinc-200 active:scale-[0.98] disabled:opacity-40"
+          style={{ background: "#ffffff", boxShadow: "0 0 20px rgba(255,255,255,0.12)" }}
         >
           Submit Quiz
         </button>
@@ -323,7 +323,7 @@ function QuizTab({ chapter }) {
         <button
           onClick={() => { setAnswers({}); setSubmitted(false); }}
           className="self-end px-5 py-2 rounded-xl text-[12.5px] font-semibold transition-all hover:opacity-85"
-          style={{ background: T.accentSoft, color: T.accentText, border: `1px solid rgba(124,58,237,0.25)` }}
+          style={{ background: T.accentSoft, color: T.accentText, border: `1px solid rgba(255,255,255,0.15)` }}
         >
           Retake Quiz
         </button>
@@ -352,7 +352,7 @@ function ChapterSidebar({ course, activeChapter, onSelect }) {
           <span className="text-[11px] font-bold" style={{ color: T.accentText }}>{pct}%</span>
         </div>
         <div className="w-full rounded-full overflow-hidden" style={{ height: 3, background: T.border }}>
-          <div className="h-full rounded-full" style={{ width: `${pct}%`, background: `linear-gradient(90deg,${T.accent},#a78bfa)`, transition: "width 0.5s" }} />
+          <div className="h-full rounded-full" style={{ width: `${pct}%`, background: `linear-gradient(90deg,#ffffff,rgba(255,255,255,0.6))`, transition: "width 0.5s" }} />
         </div>
       </div>
 
@@ -426,7 +426,7 @@ function Discussion({ items }) {
             <div className="flex items-center gap-2">
               <div
                 className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0"
-                style={{ background: `linear-gradient(135deg,${T.accent},#4f46e5)` }}
+                style={{ background: "linear-gradient(135deg,#2d2d2d,#1a1a1a)" }}
               >
                 {item.name.slice(0, 2).toUpperCase()}
               </div>
@@ -436,7 +436,7 @@ function Discussion({ items }) {
           </div>
           <p className="text-[11.5px] leading-relaxed pl-9" style={{ color: T.muted }}>{item.text}</p>
           <div className="flex items-center gap-3 pl-9">
-            <button className="flex items-center gap-1 text-[10.5px] transition-colors hover:text-purple-400" style={{ color: T.faint }}>
+            <button className="flex items-center gap-1 text-[10.5px] transition-colors hover:text-white" style={{ color: T.faint }}>
               <span style={{ color: "inherit" }}>{Icons.Reply}</span> Reply
             </button>
             {item.replies > 0 && (
@@ -453,7 +453,7 @@ function Discussion({ items }) {
       <div className="flex gap-2 mt-1">
         <div
           className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0"
-          style={{ background: `linear-gradient(135deg,${T.accent},#4f46e5)` }}
+          style={{ background: "linear-gradient(135deg,#2d2d2d,#1a1a1a)" }}
         >
           ME
         </div>
@@ -461,7 +461,7 @@ function Discussion({ items }) {
           type="text"
           placeholder="Add a comment..."
           className="flex-1 px-3 py-1.5 text-[12px] text-white placeholder-gray-600 rounded-xl outline-none
-                     transition-all focus:ring-1 focus:ring-purple-500/40"
+                     transition-all focus:ring-1 focus:ring-white/25"
           style={{ background: "rgba(255,255,255,0.05)", border: `1px solid ${T.border}` }}
         />
       </div>
@@ -508,7 +508,7 @@ export default function CourseDetailPage() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-[12px]" style={{ color: T.muted }}>
-          <button onClick={() => navigate("/dashboard/courses")} className="flex items-center gap-1.5 hover:text-purple-400 transition-colors">
+          <button onClick={() => navigate("/dashboard/courses")} className="flex items-center gap-1.5 hover:text-white transition-colors">
             {Icons.Back}
             <span>Courses</span>
           </button>
@@ -531,8 +531,8 @@ export default function CourseDetailPage() {
           <button
             onClick={handleNext}
             disabled={!hasNext || course.chapters[activeChapter + 1]?.locked}
-            className="w-8 h-8 flex items-center justify-center rounded-lg transition-all disabled:opacity-30 hover:bg-purple-500/20"
-            style={{ background: `linear-gradient(135deg,${T.accent},#4f46e5)`, color: "#fff" }}
+            className="w-8 h-8 flex items-center justify-center rounded-lg transition-all disabled:opacity-30 hover:bg-zinc-200"
+            style={{ background: "#ffffff", color: "#09090b" }}
           >
             {Icons.Chevron}
           </button>

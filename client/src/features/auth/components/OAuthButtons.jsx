@@ -1,5 +1,6 @@
 import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import { getDefaultRoute } from "../../../routes/ProtectedRoute";
 
 function OAuthBtn({ onClick, disabled, children }) {
   return (
@@ -19,9 +20,9 @@ export default function OAuthButtons({ toast }) {
 
   const handle = async (provider) => {
     try {
-      await oauthLogin(provider);
+      const data = await oauthLogin(provider);
       toast?.success(`Signed in with ${provider === "google" ? "Google" : "GitHub"}!`);
-      navigate("/dashboard");
+      navigate(getDefaultRoute(data?.user));
     } catch (err) {
       // User closed popup — silent
       if (

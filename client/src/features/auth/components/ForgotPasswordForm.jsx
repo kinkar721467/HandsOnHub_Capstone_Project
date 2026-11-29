@@ -26,8 +26,8 @@ export default function ForgotPasswordForm({ onCodeSent, onBack, toast }) {
       {/* Icon */}
       <div className="flex justify-center mb-1">
         <div className="w-14 h-14 rounded-2xl flex items-center justify-center"
-          style={{ background: "rgba(109,40,217,0.15)", border: "1px solid rgba(109,40,217,0.3)" }}>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="1.5" strokeLinecap="round">
+          style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)" }}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.8)" strokeWidth="1.5" strokeLinecap="round">
             <rect x="3" y="11" width="18" height="11" rx="2"/>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
           </svg>
@@ -55,7 +55,7 @@ export default function ForgotPasswordForm({ onCodeSent, onBack, toast }) {
           value={email} onChange={(e) => setEmail(e.target.value)}
           className="w-full py-3 pl-10 pr-4 rounded-xl text-sm text-white placeholder-gray-600 bg-white/5
             border border-white/8 hover:border-white/15 transition-all duration-200
-            focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500" />
+            focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/30" />
       </div>
 
       <Button type="submit" loading={pending} className="w-full">

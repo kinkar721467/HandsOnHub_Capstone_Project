@@ -6,6 +6,7 @@ import jwt           from "jsonwebtoken";
 import config        from "../config/config.js";
 import { sendEmail } from "../services/email.service.js";
 import { generateOtp, getOtpHtml, getResetPasswordHtml } from "../utils/utils.js";
+import { resolveUserRole } from "../middlewares/auth.middleware.js";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -25,24 +26,30 @@ function setCookies(res, refreshToken) {
   });
 }
 
-async function createSession(userId, req) {
-  const refreshToken     = jwt.sign({ id: userId }, config.JWT_SECRET, { expiresIn: "7d" });
+async function createSession(user, req) {
+  const role = resolveUserRole(user);
+  if (role === "admin" && user.role !== "admin") {
+    user.role = "admin";
+    await user.save();
+  }
+
+  const refreshToken     = jwt.sign({ id: user._id, role }, config.JWT_SECRET, { expiresIn: "7d" });
   const refreshTokenHash = hashString(refreshToken);
 
   const session = await sessionModel.create({
-    user:             userId,
+    user:             user._id,
     refreshTokenHash,
     ip:               req.ip       || "",
     userAgent:        req.headers["user-agent"] || "",
   });
 
   const accessToken = jwt.sign(
-    { id: userId, sessionId: session._id },
+    { id: user._id, sessionId: session._id, role },
     config.JWT_SECRET,
     { expiresIn: "15m" }
   );
 
-  return { refreshToken, accessToken, session };
+  return { refreshToken, accessToken, session, role };
 }
 
 /* ─────────────────────────────────────────────────────────────────
@@ -137,17 +144,23 @@ export async function login(req, res) {
       });
     }
 
+    if (user.status === "Suspended") {
+      return res.status(403).json({
+        message: "Your account has been suspended. Please contact support.",
+      });
+    }
+
     const hashedPassword = hashString(password);
     if (hashedPassword !== user.password) {
       return res.status(401).json({ message: "Invalid email or password." });
     }
 
-    const { refreshToken, accessToken } = await createSession(user._id, req);
+    const { refreshToken, accessToken, role } = await createSession(user, req);
     setCookies(res, refreshToken);
 
     return res.status(200).json({
       message: "Logged in successfully!",
-      user: { id: user._id, username: user.username, email: user.email, avatar: user.avatar, provider: user.provider },
+      user: { id: user._id, username: user.username, email: user.email, avatar: user.avatar, provider: user.provider, role },
       accessToken,
     });
   } catch (err) {
@@ -182,12 +195,12 @@ export async function verifyEmail(req, res) {
     await otpModel.deleteMany({ user: otpDoc.user });
 
     // Auto-login: create session so the user lands on dashboard immediately
-    const { refreshToken, accessToken } = await createSession(user._id, req);
+    const { refreshToken, accessToken, role } = await createSession(user, req);
     setCookies(res, refreshToken);
 
     return res.status(200).json({
       message: "Email verified! Welcome to HandsOnHub 🎉",
-      user: { id: user._id, username: user.username, email: user.email, avatar: user.avatar, provider: user.provider, verified: true },
+      user: { id: user._id, username: user.username, email: user.email, avatar: user.avatar, provider: user.provider, verified: true, role },
       accessToken,
     });
   } catch (err) {
@@ -327,39 +340,7 @@ export async function resendOtp(req, res) {
    GET ME  (protected — requires valid Bearer token)
 ───────────────────────────────────────────────────────────────── */
 export async function getMe(req, res) {
-  try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader?.startsWith("Bearer ")) {
-      return res.status(401).json({ message: "No token provided." });
-    }
-    const token = authHeader.split(" ")[1];
-
-    let decoded;
-    try {
-      decoded = jwt.verify(token, config.JWT_SECRET);
-    } catch {
-      return res.status(401).json({ message: "Invalid or expired token." });
-    }
-
-    const user = await userModel.findById(decoded.id).select("-password -passwordResetToken -passwordResetExpiry");
-    if (!user) {
-      return res.status(404).json({ message: "User not found." });
-    }
-
-    return res.status(200).json({
-      user: {
-        id:       user._id,
-        username: user.username,
-        email:    user.email,
-        avatar:   user.avatar,
-        provider: user.provider,
-        verified: user.verified,
-      },
-    });
-  } catch (err) {
-    console.error("[getMe]", err);
-    return res.status(500).json({ message: "Failed to fetch user." });
-  }
+  return res.status(200).json({ user: req.user });
 }
 
 /* ─────────────────────────────────────────────────────────────────
@@ -385,11 +366,17 @@ export async function refreshToken(req, res) {
       return res.status(401).json({ message: "Session expired or revoked. Please sign in again." });
     }
 
+    const user = await userModel.findById(decoded.id);
+    if (!user || user.status === "Suspended") {
+      return res.status(401).json({ message: "Account unavailable. Please sign in again." });
+    }
+    const role = resolveUserRole(user);
+
     // Rotate refresh token (token rotation for security)
-    const newRefreshToken     = jwt.sign({ id: decoded.id }, config.JWT_SECRET, { expiresIn: "7d" });
+    const newRefreshToken     = jwt.sign({ id: decoded.id, role }, config.JWT_SECRET, { expiresIn: "7d" });
     const newRefreshTokenHash = hashString(newRefreshToken);
     const accessToken         = jwt.sign(
-      { id: decoded.id, sessionId: session._id },
+      { id: decoded.id, sessionId: session._id, role },
       config.JWT_SECRET,
       { expiresIn: "15m" }
     );

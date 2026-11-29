@@ -23,7 +23,7 @@ const Input = forwardRef(function Input(
           className={`
             w-full rounded-xl py-3 text-sm text-white placeholder-gray-600
             border transition-all duration-200
-            focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500
+            focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/30
             ${Icon ? "pl-10" : "pl-4"}
             ${rightIcon ? "pr-10" : "pr-4"}
             ${error

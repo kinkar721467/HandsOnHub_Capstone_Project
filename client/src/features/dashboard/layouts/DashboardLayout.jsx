@@ -18,9 +18,16 @@ export default function DashboardLayout() {
 
   return (
     <div
-      className="flex h-screen overflow-hidden"
-      style={{ background: "#1a1232" }}
+      className="relative flex h-screen overflow-hidden"
+      style={{ background: "#050506" }}
     >
+      {/* Subtle top ambient spotlight */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] z-0"
+        style={{
+          background: "radial-gradient(ellipse 70% 50% at 55% -10%, rgba(255,255,255,0.06), transparent 70%)",
+        }}
+      />
       {/* ── Mobile backdrop ──────────────────────────────────── */}
       {mobileOpen && (
         <div
@@ -39,7 +46,7 @@ export default function DashboardLayout() {
       />
 
       {/* ── Right column ─────────────────────────────────────── */}
-      <div className="flex flex-col flex-1 min-w-0">
+      <div className="relative z-10 flex flex-col flex-1 min-w-0">
         <Navbar
           onMenuToggle={() => setMobileOpen((v) => !v)}
           mobileOpen={mobileOpen}

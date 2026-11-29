@@ -1,9 +1,58 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import BasicInformation from "../components/BasicInformation";
-import Education        from "../components/Education";
-import Resume           from "../components/Resume";
-import Platform         from "../components/Platform";
-import AccountSettings  from "../components/AccountSettings";
+import Education from "../components/Education";
+import Resume from "../components/Resume";
+import Platform from "../components/Platform";
+import AccountSettings from "../components/AccountSettings";
+import { ToastContainer, useToast } from "../../../shared/components/Toast";
+import { useAuth } from "../../auth/hooks/useAuth";
+
+const STORAGE_KEY = "hoh-profile";
+
+const DEFAULT_PROFILE = {
+  type: "Student",
+  basic: {},
+  edu: [{}],
+  skills: {},
+  bio: "",
+  certs: [{}],
+  work: [{}],
+  proj: [{}],
+  train: [{}],
+  ach: [{}],
+  res: {},
+  plat: {},
+  acct: {},
+};
+
+function loadInitialProfile(user) {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        ...DEFAULT_PROFILE,
+        ...parsed,
+        basic: {
+          fullName: user?.username ?? "",
+          ...parsed.basic,
+        },
+        acct: {
+          username: user?.username ?? "",
+          email: user?.email ?? "",
+          ...parsed.acct,
+        },
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return {
+    ...DEFAULT_PROFILE,
+    basic: { fullName: user?.username ?? "" },
+    acct: { username: user?.username ?? "", email: user?.email ?? "" },
+  };
+}
 
 /* ── Tab definitions ────────────────────────────────────── */
 const TABS = [
@@ -16,7 +65,6 @@ const TABS = [
         <circle cx="12" cy="7" r="4"/>
       </svg>
     ),
-    component: <BasicInformation />,
   },
   {
     id: "education",
@@ -27,7 +75,6 @@ const TABS = [
         <path d="M6 12v5c3 3 9 3 12 0v-5"/>
       </svg>
     ),
-    component: <Education />,
   },
   {
     id: "resume",
@@ -41,7 +88,6 @@ const TABS = [
         <polyline points="10 9 9 9 8 9"/>
       </svg>
     ),
-    component: <Resume />,
   },
   {
     id: "platform",
@@ -53,7 +99,6 @@ const TABS = [
         <line x1="12" y1="17" x2="12" y2="21"/>
       </svg>
     ),
-    component: <Platform />,
   },
   {
     id: "account",
@@ -64,7 +109,6 @@ const TABS = [
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.52 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
       </svg>
     ),
-    component: <AccountSettings />,
   },
 ];
 
@@ -72,9 +116,32 @@ const TABS = [
    PROFILE PAGE
 ════════════════════════════════════════════════════════════ */
 export default function ProfilePage() {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("basic");
+  const [profile, setProfile] = useState(() => loadInitialProfile(user));
+  const [photo, setPhoto] = useState(null);
+  const { toasts, dismiss, success, error } = useToast();
 
-  const current = TABS.find((t) => t.id === activeTab);
+  const persistProfile = useCallback(
+    (nextProfile, showToast = true) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextProfile));
+      } catch {
+        // ignore storage errors
+      }
+      if (showToast) success("Changes saved");
+    },
+    [success]
+  );
+
+  const sharedProps = {
+    profile,
+    setProfile,
+    photo,
+    setPhoto,
+    persistProfile,
+    toast: { success, error },
+  };
 
   return (
     <div className="flex flex-col gap-4 max-w-4xl mx-auto w-full">
@@ -93,12 +160,13 @@ export default function ProfilePage() {
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-medium
                          transition-all duration-200 whitespace-nowrap"
               style={{
-                background:   isActive ? "linear-gradient(135deg,#7c3aed,#6d28d9)" : "transparent",
-                color:        isActive ? "#fff" : "rgba(255,255,255,0.45)",
-                boxShadow:    isActive ? "0 2px 12px rgba(124,58,237,0.35)" : "none",
+                background:   isActive ? "#ffffff" : "transparent",
+                color:        isActive ? "#09090b" : "rgba(255,255,255,0.58)",
+                boxShadow:    isActive ? "0 2px 14px rgba(255,255,255,0.14)" : "none",
+                border:       isActive ? "1px solid #ffffff" : "1px solid transparent",
               }}
             >
-              <span style={{ color: isActive ? "#fff" : "rgba(255,255,255,0.35)" }}>{tab.icon}</span>
+              <span style={{ color: isActive ? "#09090b" : "rgba(255,255,255,0.45)" }}>{tab.icon}</span>
               {tab.label}
             </button>
           );
@@ -108,11 +176,20 @@ export default function ProfilePage() {
       {/* ── Content panel ──────────────────────────────────── */}
       <div
         className="rounded-2xl p-5 sm:p-6"
-        style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}
+        style={{
+          background: "linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.015) 100%)",
+          border: "1px solid rgba(255,255,255,0.09)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07)",
+        }}
       >
-        {current?.component}
+        {activeTab === "basic" && <BasicInformation {...sharedProps} />}
+        {activeTab === "education" && <Education {...sharedProps} />}
+        {activeTab === "resume" && <Resume {...sharedProps} />}
+        {activeTab === "platform" && <Platform {...sharedProps} />}
+        {activeTab === "account" && <AccountSettings {...sharedProps} />}
       </div>
 
+      <ToastContainer toasts={toasts} onClose={dismiss} />
     </div>
   );
 }

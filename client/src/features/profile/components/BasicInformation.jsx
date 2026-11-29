@@ -1,229 +1,385 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "../../auth/hooks/useAuth";
+import {
+  Checkbox,
+  DatePicker,
+  Divider,
+  Input,
+  Label,
+  PROFILE_OPTIONS,
+  SaveButton,
+  SectionTitle,
+  Select,
+} from "./ProfileFields";
 
-/* ── reusable field wrappers ────────────────────────────── */
-function Label({ children }) {
-  return (
-    <p className="text-[12px] font-medium mb-1.5" style={{ color: "rgba(255,255,255,0.55)" }}>
-      {children}
-    </p>
-  );
-}
+const PROFILE_TYPES = ["Student", "Working professional"];
 
-function Input({ placeholder, value, onChange, type = "text" }) {
-  return (
-    <input
-      type={type}
-      placeholder={placeholder}
-      value={value}
-      onChange={onChange}
-      className="w-full px-4 py-2.5 text-sm text-white placeholder-gray-600 rounded-xl outline-none
-                 transition-all duration-200 focus:ring-2 focus:ring-purple-500/30"
-      style={{
-        background: "rgba(255,255,255,0.05)",
-        border: "1px solid rgba(255,255,255,0.1)",
-      }}
-    />
-  );
-}
-
-function Select({ placeholder, options = [], value, onChange }) {
-  return (
-    <div className="relative">
-      <select
-        value={value}
-        onChange={onChange}
-        className="w-full px-4 py-2.5 text-sm rounded-xl outline-none appearance-none
-                   transition-all duration-200 focus:ring-2 focus:ring-purple-500/30 cursor-pointer"
-        style={{
-          background: "rgba(255,255,255,0.05)",
-          border: "1px solid rgba(255,255,255,0.1)",
-          color: value ? "#fff" : "rgba(255,255,255,0.3)",
-        }}
-      >
-        <option value="" disabled style={{ background: "#1a1232", color: "rgba(255,255,255,0.4)" }}>
-          {placeholder}
-        </option>
-        {options.map((o) => (
-          <option key={o} value={o} style={{ background: "#1a1232", color: "#fff" }}>
-            {o}
-          </option>
-        ))}
-      </select>
-      <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" style={{ color: "rgba(255,255,255,0.35)" }}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
-      </span>
-    </div>
-  );
-}
-
-function SectionTitle({ children }) {
-  return (
-    <h3 className="text-white font-semibold text-[15px] mb-4">{children}</h3>
-  );
-}
-
-/* ════════════════════════════════════════════════════════════
-   BASIC INFORMATION TAB
-════════════════════════════════════════════════════════════ */
-export default function BasicInformation() {
+export default function BasicInformation({
+  profile,
+  setProfile,
+  photo,
+  setPhoto,
+  persistProfile,
+  toast,
+}) {
   const { user } = useAuth();
+  const fileRef = useRef(null);
+  const [errors, setErrors] = useState({});
 
-  const [form, setForm] = useState({
-    fullName: user?.username ?? "",
-    nickName: "",
-    gender: "",
-    country: "",
-    language: "",
-    timezone: "",
-    school: "",
-    degree: "",
-    branch: "",
-    gradYear: "",
-  });
+  const isPro = profile.type !== "Student";
+  const basic = profile.basic ?? {};
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const setBasic = (key) => (e) => {
+    const val = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    setProfile((prev) => ({
+      ...prev,
+      basic: { ...prev.basic, [key]: val },
+    }));
+    if (errors[key]) {
+      setErrors((prev) => ({ ...prev, [key]: false }));
+    }
+  };
 
-  const initials = user?.username?.slice(0, 2).toUpperCase() ?? "??";
+  const handlePhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Photo must be under 2 MB");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setPhoto(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleSave = () => {
+    const requiredKeys = isPro
+      ? ["fullName", "phone", "country", "state", "city", "title", "company", "exp"]
+      : ["fullName", "phone", "country", "state", "city", "looking"];
+
+    const nextErrors = {};
+    for (const k of requiredKeys) {
+      if (!String(basic[k] ?? "").trim()) {
+        nextErrors[k] = true;
+      }
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      toast.error("Fill the highlighted required fields");
+      return;
+    }
+
+    persistProfile(profile);
+  };
+
+  const displayName = basic.fullName || user?.username || "Your name";
+  const initials = displayName
+    .trim()
+    .split(/\s+/)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "??";
+  const avatarSrc = photo || user?.avatar;
 
   return (
     <div className="flex flex-col gap-6">
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        className="hidden"
+        onChange={handlePhotoChange}
+      />
 
-      {/* ── Profile banner + avatar ──────────────────────────── */}
+      {/* ── Profile photo + name ─────────────────────────────── */}
       <div
-        className="relative rounded-2xl overflow-hidden"
-        style={{ background: "linear-gradient(135deg,#6d28d9 0%,#a855f7 45%,#ec4899 80%,#f97316 100%)", minHeight: 100 }}
+        className="flex items-center gap-4 pb-6"
+        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
-        {/* Edit button */}
+        {avatarSrc ? (
+          <img
+            src={avatarSrc}
+            alt={displayName}
+            className="w-16 h-16 rounded-full object-cover flex-shrink-0"
+            style={{ border: "2px solid rgba(255,255,255,0.14)" }}
+          />
+        ) : (
+          <div
+            className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0"
+            style={{
+              background: "linear-gradient(135deg,#2d2d2d,#1a1a1a)",
+              border: "2px solid rgba(255,255,255,0.14)",
+            }}
+          >
+            {initials}
+          </div>
+        )}
+
+        <div className="min-w-0 flex-1">
+          <p className="text-white font-bold text-[16px] truncate">{displayName}</p>
+          <p className="text-[12px] mt-0.5 truncate" style={{ color: "rgba(255,255,255,0.45)" }}>
+            {profile.acct?.email || user?.email || "—"}
+          </p>
+        </div>
+
         <button
-          className="absolute top-3 right-3 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium
-                     transition-all duration-200 hover:bg-white/20"
-          style={{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", color: "#fff" }}
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium flex-shrink-0
+                     transition-all duration-200 hover:bg-white/15"
+          style={{
+            background: "rgba(255,255,255,0.06)",
+            border: "1px solid rgba(255,255,255,0.12)",
+            color: "#fff",
+          }}
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
           </svg>
-          Edit
+          Edit photo
         </button>
+      </div>
 
-        {/* Avatar */}
-        <div className="absolute -bottom-8 left-6">
-          <div className="relative">
-            {user?.avatar ? (
-              <img
-                src={user.avatar}
-                alt={user.username}
-                className="w-16 h-16 rounded-full object-cover"
-                style={{ border: "3px solid #1a1232" }}
-              />
-            ) : (
-              <div
-                className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-lg"
-                style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)", border: "3px solid #1a1232" }}
+      {/* ── I am a toggle ──────────────────────────────────── */}
+      <div>
+        <SectionTitle>I am a</SectionTitle>
+        <div
+          className="inline-flex p-1 rounded-xl gap-1"
+          style={{
+            background: "rgba(255,255,255,0.04)",
+            border: "1px solid rgba(255,255,255,0.08)",
+          }}
+        >
+          {PROFILE_TYPES.map((t) => {
+            const active = profile.type === t;
+            return (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setProfile((prev) => ({ ...prev, type: t }))}
+                className="px-4 py-2 rounded-lg text-[13px] font-medium transition-all duration-200"
+                style={{
+                  background: active ? "#ffffff" : "transparent",
+                  color: active ? "#09090b" : "rgba(255,255,255,0.58)",
+                }}
               >
-                {initials}
-              </div>
-            )}
-            {/* Camera icon */}
-            <button
-              className="absolute bottom-0 right-0 w-5 h-5 rounded-full flex items-center justify-center"
-              style={{ background: "#7c3aed", border: "2px solid #1a1232" }}
-            >
-              <svg width="9" height="9" viewBox="0 0 24 24" fill="white">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                <circle cx="12" cy="13" r="4" />
-              </svg>
-            </button>
-          </div>
+                {t}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Name + email (below banner) */}
-      <div className="pt-5 pl-2">
-        <p className="text-white font-bold text-[16px]">{user?.username ?? "—"}</p>
-        <p className="text-[12px] mt-0.5" style={{ color: "rgba(255,255,255,0.45)" }}>{user?.email ?? "—"}</p>
-      </div>
+      <Divider />
 
       {/* ── Basic Details ──────────────────────────────────── */}
       <div>
         <SectionTitle>Basic Details</SectionTitle>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label>Full Name</Label>
-            <Input placeholder="Your First Name" value={form.fullName} onChange={set("fullName")} />
+            <Label required>Full Name</Label>
+            <Input
+              placeholder="Your full name"
+              value={basic.fullName}
+              onChange={setBasic("fullName")}
+              error={errors.fullName}
+            />
           </div>
           <div>
             <Label>Nick Name</Label>
-            <Input placeholder="Your Nick Name" value={form.nickName} onChange={set("nickName")} />
+            <Input
+              placeholder="Your nick name"
+              value={basic.nick}
+              onChange={setBasic("nick")}
+            />
+          </div>
+          <div>
+            <Label required>Phone</Label>
+            <Input
+              type="tel"
+              placeholder="+91 98111 22334"
+              value={basic.phone}
+              onChange={setBasic("phone")}
+              error={errors.phone}
+            />
           </div>
           <div>
             <Label>Gender</Label>
-            <Select placeholder="Select Gender" options={["Male", "Female", "Other", "Prefer not to say"]}
-              value={form.gender} onChange={set("gender")} />
+            <Select
+              placeholder="Select Gender"
+              options={PROFILE_OPTIONS.gender}
+              value={basic.gender}
+              onChange={setBasic("gender")}
+            />
           </div>
           <div>
-            <Label>Country</Label>
-            <Select placeholder="Select Country" options={["India", "United States", "United Kingdom", "Canada", "Australia", "Germany", "France", "Other"]}
-              value={form.country} onChange={set("country")} />
+            <Label>Date of birth</Label>
+            <DatePicker
+              value={basic.dob}
+              onChange={setBasic("dob")}
+              placeholder="Select date of birth"
+            />
           </div>
           <div>
-            <Label>Language</Label>
-            <Select placeholder="Select Language" options={["English", "Hindi", "Spanish", "French", "German", "Chinese", "Japanese", "Other"]}
-              value={form.language} onChange={set("language")} />
+            <Label required>Country</Label>
+            <Select
+              placeholder="Select Country"
+              options={PROFILE_OPTIONS.country}
+              value={basic.country}
+              onChange={setBasic("country")}
+              error={errors.country}
+            />
           </div>
           <div>
-            <Label>Time Zone</Label>
-            <Select placeholder="Select Time Zone"
-              options={["UTC+5:30 (IST)", "UTC+0:00 (GMT)", "UTC-5:00 (EST)", "UTC-8:00 (PST)", "UTC+1:00 (CET)", "UTC+8:00 (CST)"]}
-              value={form.timezone} onChange={set("timezone")} />
+            <Label required>State</Label>
+            <Input
+              placeholder="Karnataka"
+              value={basic.state}
+              onChange={setBasic("state")}
+              error={errors.state}
+            />
+          </div>
+          <div>
+            <Label required>City</Label>
+            <Input
+              placeholder="Bengaluru"
+              value={basic.city}
+              onChange={setBasic("city")}
+              error={errors.city}
+            />
           </div>
         </div>
       </div>
 
-      <div style={{ height: 1, background: "rgba(255,255,255,0.06)" }} />
+      <Divider />
 
-      {/* ── Educational Details ────────────────────────────── */}
+      {/* ── Career Preferences / Current Job ───────────────── */}
       <div>
-        <SectionTitle>Educational Details</SectionTitle>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="sm:col-span-2">
-            <Label>School / College / University</Label>
-            <Input placeholder="Your School / College / University Name" value={form.school} onChange={set("school")} />
+        <SectionTitle>{isPro ? "Current job" : "Career preferences"}</SectionTitle>
+        {isPro ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <Label required>Current job title</Label>
+              <Input
+                placeholder="Software Engineer"
+                value={basic.title}
+                onChange={setBasic("title")}
+                error={errors.title}
+              />
+            </div>
+            <div>
+              <Label required>Current company</Label>
+              <Input
+                placeholder="TechSolutions India"
+                value={basic.company}
+                onChange={setBasic("company")}
+                error={errors.company}
+              />
+            </div>
+            <div>
+              <Label required>Total experience (years)</Label>
+              <Input
+                type="number"
+                placeholder="3.0"
+                value={basic.exp}
+                onChange={setBasic("exp")}
+                error={errors.exp}
+              />
+            </div>
+            <div>
+              <Label>Notice period</Label>
+              <Select
+                options={PROFILE_OPTIONS.notice}
+                value={basic.notice}
+                onChange={setBasic("notice")}
+              />
+            </div>
+            <div>
+              <Label>Current CTC (LPA)</Label>
+              <Input
+                type="number"
+                placeholder="12"
+                value={basic.ctc}
+                onChange={setBasic("ctc")}
+              />
+            </div>
+            <div>
+              <Label>Expected CTC (LPA)</Label>
+              <Input
+                type="number"
+                placeholder="16"
+                value={basic.ectc}
+                onChange={setBasic("ectc")}
+              />
+            </div>
+            <div>
+              <Label>Preferred work mode</Label>
+              <Select
+                options={PROFILE_OPTIONS.mode}
+                value={basic.mode}
+                onChange={setBasic("mode")}
+              />
+            </div>
+            <div>
+              <Label>Preferred locations</Label>
+              <Input
+                placeholder="Pune, Remote"
+                value={basic.locs}
+                onChange={setBasic("locs")}
+              />
+            </div>
+            <div className="sm:col-span-2 pt-1">
+              <Checkbox
+                label="Open to relocate"
+                checked={basic.reloc}
+                onChange={setBasic("reloc")}
+              />
+            </div>
           </div>
-          <div>
-            <Label>Degree</Label>
-            <Select placeholder="Select Degree" options={["B.Tech", "B.Sc", "BCA", "M.Tech", "M.Sc", "MCA", "MBA", "PhD", "Other"]}
-              value={form.degree} onChange={set("degree")} />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <Label required>Looking for</Label>
+              <Select
+                options={PROFILE_OPTIONS.looking}
+                value={basic.looking}
+                onChange={setBasic("looking")}
+                error={errors.looking}
+              />
+            </div>
+            <div>
+              <Label>Preferred roles</Label>
+              <Input
+                placeholder="Frontend, Backend"
+                value={basic.roles}
+                onChange={setBasic("roles")}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <Label>Preferred locations</Label>
+              <Input
+                placeholder="Hyderabad, Remote"
+                value={basic.locs}
+                onChange={setBasic("locs")}
+              />
+            </div>
           </div>
-          <div>
-            <Label>Branch</Label>
-            <Select placeholder="Select Branch"
-              options={["Computer Science", "Information Technology", "Electronics", "Mechanical", "Civil", "Chemical", "Other"]}
-              value={form.branch} onChange={set("branch")} />
-          </div>
-          <div>
-            <Label>Year of Graduation</Label>
-            <Select placeholder="Select Year"
-              options={["2024", "2025", "2026", "2027", "2028", "2029", "2030"]}
-              value={form.gradYear} onChange={set("gradYear")} />
-          </div>
-        </div>
+        )}
       </div>
 
-      {/* ── Save button ────────────────────────────────────── */}
-      <div className="flex justify-end pt-2 pb-2">
-        <button
-          className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all duration-200
-                     hover:opacity-90 active:scale-95"
-          style={{ background: "linear-gradient(135deg,#7c3aed,#4f46e5)" }}
-        >
-          Save Changes
-        </button>
-      </div>
-
+      <SaveButton onClick={handleSave} />
     </div>
   );
 }

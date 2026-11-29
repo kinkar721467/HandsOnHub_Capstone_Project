@@ -13,9 +13,9 @@ export default function VerifyOtpForm({ email, onVerified, onBack, toast }) {
     e.preventDefault();
     setLocalErr("");
     try {
-      await verifyEmail({ otp: otp.trim(), email });
+      const data = await verifyEmail({ otp: otp.trim(), email });
       setSuccess(true);
-      setTimeout(() => onVerified(), 1400);
+      setTimeout(() => onVerified(data), 1400);
     } catch (err) {
       const msg = err.response?.data?.message || "Invalid or expired code. Please try again.";
       setLocalErr(msg);
@@ -40,8 +40,8 @@ export default function VerifyOtpForm({ email, onVerified, onBack, toast }) {
       {/* Icon */}
       <div className="flex justify-center">
         <div className="w-14 h-14 rounded-2xl flex items-center justify-center"
-          style={{ background: "rgba(109,40,217,0.15)", border: "1px solid rgba(109,40,217,0.3)" }}>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="1.5" strokeLinecap="round">
+          style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)" }}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.8)" strokeWidth="1.5" strokeLinecap="round">
             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.7 13.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.62 2.74h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 10.4a16 16 0 0 0 6 6l.97-.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.04z"/>
           </svg>
         </div>
@@ -51,7 +51,7 @@ export default function VerifyOtpForm({ email, onVerified, onBack, toast }) {
         <p className="text-white font-semibold">Check your email</p>
         <p className="text-gray-500 text-sm mt-1">
           We sent a 6-digit code to<br />
-          <span className="text-purple-400">{email}</span>
+          <span className="text-gray-300">{email}</span>
         </p>
       </div>
 
@@ -85,8 +85,8 @@ export default function VerifyOtpForm({ email, onVerified, onBack, toast }) {
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
             className="w-full px-4 py-3.5 rounded-xl text-white text-center tracking-[0.4em]
                        placeholder-gray-600 bg-white/5 border border-white/8
-                       hover:border-white/15 focus:outline-none focus:border-purple-500
-                       focus:ring-2 focus:ring-purple-500/30 transition-all duration-200
+                       hover:border-white/15 focus:outline-none focus:border-white/30
+                       focus:ring-2 focus:ring-white/20 transition-all duration-200
                        font-mono text-xl"
             autoComplete="one-time-code"
             inputMode="numeric"
@@ -102,7 +102,7 @@ export default function VerifyOtpForm({ email, onVerified, onBack, toast }) {
               ← Back
             </button>
             <button type="button" onClick={handleResend} disabled={resending}
-              className="text-purple-400 hover:text-purple-300 transition-colors disabled:opacity-50">
+              className="text-gray-400 hover:text-gray-200 transition-colors disabled:opacity-50">
               {resending ? "Sending…" : "Resend code"}
             </button>
           </div>

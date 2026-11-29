@@ -1,0 +1,612 @@
+.hoh-courses {
+  --bg: #09090b;
+  --card: #111114;
+  --card2: #17171b;
+  --line: #232329;
+  --tx: #f5f5f7;
+  --mu: #8d8d98;
+  --pri: #fff;
+  --on: #09090b;
+  --acc: #8b7cf6;
+  --e: #34d399;
+  --m: #fbbf24;
+  --h: #fb7185;
+  --b: #38bdf8;
+  color: var(--tx);
+  font: 500 14px/1.5 Manrope, system-ui, sans-serif;
+}
+
+.hoh-courses * {
+  box-sizing: border-box;
+}
+
+.hoh-courses button,
+.hoh-courses input,
+.hoh-courses select {
+  font: inherit;
+  color: inherit;
+}
+
+.hoh-courses button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.hoh-courses :focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.hoh-courses .ic {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.hoh-courses .wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 16px 56px;
+  display: grid;
+  gap: 16px;
+}
+
+.hoh-courses .card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px;
+}
+
+.hoh-courses .sub {
+  color: var(--mu);
+  font-size: 13px;
+}
+
+.hoh-courses h2 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.hoh-courses h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.hoh-courses .hero {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 16px;
+}
+
+.hoh-courses .resume {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg, var(--g1), var(--g2));
+  border: 0;
+  color: #fff;
+  min-height: 190px;
+}
+
+.hoh-courses .resume::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.1));
+}
+
+.hoh-courses .resume > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hoh-courses .resume .sub {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.hoh-courses .resume h2 {
+  font-size: 24px;
+  margin: 4px 0;
+}
+
+.hoh-courses .glass {
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.hoh-courses .glass .ic {
+  width: 38px;
+  height: 38px;
+}
+
+.hoh-courses .btn {
+  background: #fff;
+  color: #09090b;
+  border-radius: 12px;
+  padding: 9px 16px;
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.hoh-courses .btn.p {
+  background: var(--pri);
+  color: var(--on);
+}
+
+.hoh-courses .bar {
+  height: 7px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  margin: 12px 0 14px;
+  max-width: 340px;
+}
+
+.hoh-courses .bar i {
+  display: block;
+  height: 100%;
+  background: #fff;
+  border-radius: 9px;
+}
+
+.hoh-courses .week {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  height: 96px;
+  margin-top: 14px;
+  position: relative;
+}
+
+.hoh-courses .week div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.hoh-courses .week i {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  background: var(--card2);
+}
+
+.hoh-courses .week i.hit {
+  background: var(--acc);
+}
+
+.hoh-courses .week span {
+  font-size: 11.5px;
+  color: var(--mu);
+}
+
+.hoh-courses .stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.hoh-courses .stat {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 18px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--c) 9%, var(--card)),
+    var(--card) 65%
+  );
+}
+
+.hoh-courses .sic {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c) 16%, var(--card));
+  color: var(--c);
+}
+
+.hoh-courses .stat b {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.hoh-courses .stat span {
+  color: var(--mu);
+  font-size: 12.5px;
+}
+
+.hoh-courses .bar2 {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.hoh-courses .tabs {
+  display: inline-flex;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 4px;
+  flex-wrap: wrap;
+}
+
+.hoh-courses .tabs button {
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--mu);
+  font-weight: 600;
+}
+
+.hoh-courses .tabs button.on {
+  background: var(--pri);
+  color: var(--on);
+}
+
+.hoh-courses .tabs em {
+  font-style: normal;
+  margin-left: 6px;
+  font-size: 11.5px;
+  opacity: 0.7;
+}
+
+.hoh-courses .inp {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--mu);
+  min-width: 200px;
+  flex: 1;
+  max-width: 320px;
+}
+
+.hoh-courses .inp input {
+  background: none;
+  border: 0;
+  outline: 0;
+  width: 100%;
+  color: var(--tx);
+}
+
+.hoh-courses .fl {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font-size: 12.5px;
+  color: var(--mu);
+}
+
+.hoh-courses .fl.on {
+  border-color: var(--acc);
+  color: var(--tx);
+  background: color-mix(in srgb, var(--acc) 14%, var(--card));
+}
+
+.hoh-courses .grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.hoh-courses .cc {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s;
+}
+
+.hoh-courses .cc:hover {
+  border-color: var(--acc);
+}
+
+.hoh-courses .cov {
+  height: 120px;
+  background: linear-gradient(135deg, var(--g1), var(--g2));
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.hoh-courses .cov .ic {
+  width: 40px;
+  height: 40px;
+  opacity: 0.95;
+}
+
+.hoh-courses .cov .tg {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(6px);
+  border-radius: 8px;
+  padding: 2px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.hoh-courses .cov .st {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+  padding: 2px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.hoh-courses .cb {
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+  flex: 1;
+}
+
+.hoh-courses .meta {
+  display: flex;
+  gap: 14px;
+  color: var(--mu);
+  font-size: 12.5px;
+  flex-wrap: wrap;
+}
+
+.hoh-courses .meta span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.hoh-courses .meta .ic {
+  width: 14px;
+  height: 14px;
+}
+
+.hoh-courses .pr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.hoh-courses .pr .l {
+  flex: 1;
+}
+
+.hoh-courses .pr .l div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--mu);
+  margin-bottom: 6px;
+}
+
+.hoh-courses .pr .l b {
+  color: var(--tx);
+}
+
+.hoh-courses .track {
+  height: 6px;
+  border-radius: 9px;
+  background: var(--card2);
+  overflow: hidden;
+}
+
+.hoh-courses .track i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--acc);
+}
+
+.hoh-courses .ring {
+  --p: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: conic-gradient(var(--acc) calc(var(--p) * 1%), var(--card2) 0);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.hoh-courses .ring i {
+  font-style: normal;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.hoh-courses .go {
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px;
+  font-weight: 700;
+  font-size: 13px;
+  text-align: center;
+  width: 100%;
+}
+
+.hoh-courses .go:hover {
+  border-color: var(--acc);
+}
+
+.hoh-courses .ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 40;
+  display: none;
+}
+
+.hoh-courses .ov.on {
+  display: block;
+}
+
+.hoh-courses .dr {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(480px, 100%);
+  background: var(--card);
+  border-left: 1px solid var(--line);
+  z-index: 41;
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform 0.25s;
+}
+
+.hoh-courses .dr.on {
+  transform: none;
+}
+
+.hoh-courses .dr .cov {
+  height: 150px;
+}
+
+.hoh-courses .x {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+
+.hoh-courses .dd {
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.hoh-courses .mod {
+  border: 1px solid var(--line);
+  background: var(--card2);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.hoh-courses .mod.nx {
+  border-color: var(--acc);
+}
+
+.hoh-courses .dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line);
+  font-size: 11px;
+  font-weight: 800;
+  flex: none;
+}
+
+.hoh-courses .dot.ok {
+  background: var(--e);
+  border-color: var(--e);
+  color: #09090b;
+}
+
+.hoh-courses .mod b {
+  display: block;
+}
+
+.hoh-courses .mod small {
+  color: var(--mu);
+}
+
+.hoh-courses .empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--mu);
+  padding: 36px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+}
+
+@media (max-width: 1020px) {
+  .hoh-courses .hero {
+    grid-template-columns: 1fr;
+  }
+  .hoh-courses .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hoh-courses .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .hoh-courses .wrap {
+    padding: 8px 4px 40px;
+  }
+  .hoh-courses .grid {
+    grid-template-columns: 1fr;
+  }
+  .hoh-courses .resume {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .hoh-courses h2 {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoh-courses .dr {
+    transition: none;
+  }
+}

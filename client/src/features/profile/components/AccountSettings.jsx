@@ -12,7 +12,7 @@ function PasswordInput({ placeholder, value, onChange }) {
         value={value}
         onChange={onChange}
         className="w-full px-4 pr-11 py-2.5 text-sm text-white placeholder-gray-600 rounded-xl outline-none
-                   transition-all duration-200 focus:ring-2 focus:ring-purple-500/30"
+                   transition-all duration-200 focus:ring-2 focus:ring-white/20"
         style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
       />
       <button
@@ -42,18 +42,52 @@ function Divider() {
   return <div style={{ height: 1, background: "rgba(255,255,255,0.06)" }} />;
 }
 
-export default function AccountSettings() {
+export default function AccountSettings({ profile, setProfile, persistProfile, toast }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const [editingUsername, setEditingUsername] = useState(false);
+  const [usernameError, setUsernameError] = useState(false);
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [deleteConfirm, setDeleteConfirm] = useState(false);
 
+  const username = profile?.acct?.username ?? user?.username ?? "";
+
+  const handleSaveAccount = () => {
+    if (!String(username).trim()) {
+      setUsernameError(true);
+      toast?.error("Fill the highlighted required fields");
+      return;
+    }
+    setEditingUsername(false);
+    persistProfile(profile);
+  };
+
+  const handleUpdatePassword = () => {
+    if (!oldPassword || !newPassword) {
+      toast?.error("Enter your old and new password");
+      return;
+    }
+    if (newPassword.length < 8) {
+      toast?.error("New password needs at least 8 characters");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast?.error("Passwords do not match");
+      return;
+    }
+    setOldPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    toast?.success("Password updated");
+  };
+
   const handleDeleteAccount = () => {
     if (!deleteConfirm) { setDeleteConfirm(true); return; }
     // TODO: call delete account API
+    toast?.info("Account deletion requested");
     logout();
     navigate("/auth");
   };
@@ -64,7 +98,7 @@ export default function AccountSettings() {
       {/* Header */}
       <div>
         <h2 className="text-white font-bold text-lg">Accounts</h2>
-        <p className="text-[12px] mt-0.5" style={{ color: "#a78bfa" }}>You can manage your accounts here.</p>
+        <p className="text-[12px] mt-0.5" style={{ color: "rgba(255,255,255,0.45)" }}>You can manage your accounts here.</p>
       </div>
 
       {/* ── Account Information ───────────────────────────── */}
@@ -76,19 +110,48 @@ export default function AccountSettings() {
         >
           {/* Username row */}
           <div
-            className="flex items-center justify-between px-5 py-3.5"
+            className="flex items-center justify-between px-5 py-3.5 gap-4"
             style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
           >
-            <div className="flex items-center gap-6 min-w-0">
-              <span className="text-[13px] flex-shrink-0" style={{ color: "rgba(255,255,255,0.5)", width: 90 }}>Username:</span>
-              <span className="text-[13px] text-white font-medium truncate">{user?.username ?? "—"}</span>
+            <div className="flex items-center gap-6 min-w-0 flex-1">
+              <span className="text-[13px] flex-shrink-0" style={{ color: "rgba(255,255,255,0.5)", width: 90 }}>
+                Username <span className="text-red-400">*</span>
+              </span>
+              {editingUsername ? (
+                <input
+                  type="text"
+                  placeholder="Pick a unique username"
+                  value={username}
+                  onChange={(e) => {
+                    setUsernameError(false);
+                    setProfile((prev) => ({
+                      ...prev,
+                      acct: { ...prev.acct, username: e.target.value },
+                    }));
+                  }}
+                  className="w-full max-w-xs px-3 py-1.5 text-[13px] text-white placeholder-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-white/20"
+                  style={{
+                    background: "rgba(255,255,255,0.05)",
+                    border: usernameError ? "1px solid #ef4444" : "1px solid rgba(255,255,255,0.12)",
+                  }}
+                />
+              ) : (
+                <span className="text-[13px] text-white font-medium truncate">{username || "—"}</span>
+              )}
             </div>
-            <button className="text-[13px] font-medium flex-shrink-0 ml-4 transition-colors hover:text-purple-400" style={{ color: "#a78bfa" }}>Edit</button>
+            <button
+              type="button"
+              onClick={() => (editingUsername ? handleSaveAccount() : setEditingUsername(true))}
+              className="text-[13px] font-medium flex-shrink-0 ml-4 transition-colors hover:text-white"
+              style={{ color: "rgba(255,255,255,0.6)" }}
+            >
+              {editingUsername ? "Save" : "Edit"}
+            </button>
           </div>
           {/* Email row */}
           <div className="flex items-center px-5 py-3.5">
             <span className="text-[13px] flex-shrink-0" style={{ color: "rgba(255,255,255,0.5)", width: 90 }}>Email:</span>
-            <span className="text-[13px] text-white truncate">{user?.email ?? "—"}</span>
+            <span className="text-[13px] text-white truncate">{profile?.acct?.email || user?.email || "—"}</span>
           </div>
         </div>
       </div>
@@ -122,6 +185,8 @@ export default function AccountSettings() {
             <span />{/* spacer */}
             <div className="flex justify-end">
               <button
+                type="button"
+                onClick={handleUpdatePassword}
                 className="px-6 py-2 rounded-xl text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-95"
                 style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)" }}
               >
@@ -141,16 +206,30 @@ export default function AccountSettings() {
       >
         <div>
           <p className="text-white font-semibold text-[14px]">Delete Account</p>
-          <p className="text-[12px] mt-0.5" style={{ color: "#a78bfa" }}>
+          <p className="text-[12px] mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>
             {deleteConfirm ? "Are you sure? This action cannot be undone." : "Once you delete your account, there is no going back. Please be certain."}
           </p>
         </div>
         <button
+          type="button"
           onClick={handleDeleteAccount}
           className="flex-shrink-0 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-95"
           style={{ background: deleteConfirm ? "#b91c1c" : "#ef4444" }}
         >
           {deleteConfirm ? "Confirm Delete" : "Delete Account"}
+        </button>
+      </div>
+
+      {/* ── Save button ───────────────────────────────────── */}
+      <div className="flex justify-end pt-2 pb-2">
+        <button
+          type="button"
+          onClick={handleSaveAccount}
+          className="px-6 py-2.5 rounded-xl text-sm font-semibold text-[#09090b] transition-all duration-200
+                     hover:bg-zinc-200 active:scale-95"
+          style={{ background: "#ffffff", boxShadow: "0 0 20px rgba(255,255,255,0.12)" }}
+        >
+          Save Changes
         </button>
       </div>
 

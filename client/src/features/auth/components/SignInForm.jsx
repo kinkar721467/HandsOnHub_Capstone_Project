@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { getDefaultRoute } from "../../../routes/ProtectedRoute";
 import Button from "../../../shared/components/Button";
 
 export default function SignInForm({ toast, onForgotPassword }) {
@@ -14,9 +15,9 @@ export default function SignInForm({ toast, onForgotPassword }) {
   const submit = async (e) => {
     e.preventDefault();
     try {
-      await login(form);
+      const data = await login(form);
       toast?.success("Welcome back! Signed in successfully.");
-      navigate("/dashboard");
+      navigate(getDefaultRoute(data?.user));
     } catch (err) {
       toast?.error(err.response?.data?.message || "Sign in failed. Please try again.");
     }
@@ -24,7 +25,7 @@ export default function SignInForm({ toast, onForgotPassword }) {
 
   const inputCls = `w-full py-3 rounded-xl text-sm text-white placeholder-gray-600
     border transition-all duration-200 bg-white/5
-    focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500
+    focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/30
     border-white/8 hover:border-white/15`;
 
   return (
@@ -63,7 +64,7 @@ export default function SignInForm({ toast, onForgotPassword }) {
       {/* Forgot password link */}
       <div className="flex justify-end -mt-1">
         <button type="button" onClick={onForgotPassword}
-          className="text-xs text-purple-400 hover:text-purple-300 transition-colors">
+          className="text-xs text-gray-400 hover:text-gray-200 transition-colors">
           Forgot password?
         </button>
       </div>
