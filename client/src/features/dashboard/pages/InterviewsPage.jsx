@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
+import InterviewMedia from "../components/InterviewMedia";
 import { startInterview, answerInterview, finishInterview, getInterview, listInterviews } from "../api/interview.api";
 
 /* ═══════════════════════════════════════════════════════════════
@@ -68,6 +69,12 @@ const INTERVIEW_TYPES = [
 
 const COMPANIES = ["Google","Amazon","Microsoft","Flipkart","Swiggy","Zomato","Razorpay","PhonePe","CRED","Atlassian","Adobe","Uber"];
 
+const MODES = [
+  { id:"text", label:"Text", desc:"Type your answers" },
+  { id:"voice", label:"Voice", desc:"Spoken questions and microphone answers" },
+  { id:"video", label:"Video", desc:"Voice interview with local webcam preview" },
+];
+
 const DIFFICULTIES = [
   { id:"easy",   label:"Easy",   color: C.green },
   { id:"medium", label:"Medium", color: C.amber },
@@ -87,7 +94,7 @@ function Btn({ children, onClick, variant = "primary", size = "md", disabled = f
   const pad = size === "sm" ? "5px 12px" : size === "lg" ? "12px 28px" : "8px 18px";
   const fs  = size === "sm" ? 11 : size === "lg" ? 15 : 13;
   const s = {
-    primary: { bg: C.accent,    color: "#fff",        border: "transparent"              },
+    primary: { bg: C.accent,    color: "#111",        border: "transparent"              },
     ghost:   { bg: "transparent",color: C.muted,      border: C.border                   },
     subtle:  { bg: C.accentGlow,color: C.accentText,  border: "rgba(124,58,237,0.22)"    },
     danger:  { bg: C.redBg,     color: C.red,         border: C.redBorder                },
@@ -165,6 +172,9 @@ function Waveform({ active, color = "rgba(255,255,255,0.7)" }) {
 ═══════════════════════════════════════════════════════════════ */
 function InterviewRoom({ session, setSession, onEnd }) {
   const [answer, setAnswer] = useState("");
+  const [speechMetrics, setSpeechMetrics] = useState(null);
+  const [recording, setRecording] = useState(false);
+  const mode = session.mode || "text";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const lock = useRef(false);
@@ -176,23 +186,24 @@ function InterviewRoom({ session, setSession, onEnd }) {
   async function perform(action, clear = false) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError("");
-    try { setSession(await action()); if (clear) setAnswer(""); }
+    try { setSession(await action()); if (clear) { setAnswer(""); setSpeechMetrics(null); } }
     catch (e) { setError(e.response?.data?.message || "Request failed. Please try again."); }
     finally { lock.current = false; setBusy(false); }
   }
   const submit = e => {
     e.preventDefault();
-    if (answer.trim() && !completed) perform(() => answerInterview(session._id, answer.trim(), session.turns.length - 1), true);
+    if (answer.trim() && !completed && !recording) perform(() => answerInterview(session._id, answer.trim(), session.turns.length - 1, speechMetrics || undefined), true);
   };
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <h2 style={{color:C.text,fontSize:22,fontWeight:800}}>Isha · AI Mock Interview</h2>
+        <Badge label={mode + " mode"} color={C.green} bg={C.greenBg} border={C.greenBorder}/>
         <Badge label={session.type} color={C.accentText} bg={C.accentGlow} border={C.border}/>
         <Badge label={session.difficulty} color={C.amber} bg={C.amberBg} border={C.border}/>
         {session.company && <span style={{color:C.muted}}>{session.company}</span>}
       </div>
-      <p style={{color:C.muted,fontSize:13}}>Text-based practice · AI feedback is approximate, not an employer assessment. Answers are sent to the configured AI provider; avoid personal or confidential information.</p>
+      <p style={{color:C.muted,fontSize:13}}>AI feedback is approximate, not an employer assessment. Answers are sent to the configured AI provider; avoid personal or confidential information.</p>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card className="p-5">
           <div className="flex flex-col gap-3">
@@ -201,9 +212,10 @@ function InterviewRoom({ session, setSession, onEnd }) {
             <div className="h-2 rounded bg-white/10"><div className="h-2 rounded" style={{width:(scored.length/5*100)+"%",background:C.accent}}/></div>
             <p style={{color:C.text,fontSize:24,fontWeight:800}}>{session.score == null ? "Not scored" : session.score + "/100"}</p>
             <p style={{color:C.muted,fontSize:12}}>Average of evaluated answers</p>
-            {!completed && <Btn variant="subtle" disabled={busy} onClick={()=>perform(()=>finishInterview(session._id))}>Finish interview</Btn>}
-            <Btn variant="subtle" disabled={busy} onClick={()=>perform(()=>getInterview(session._id))}>Reload saved session</Btn>
-            <Btn variant="subtle" disabled={busy} onClick={onEnd}>{completed ? "Back to history" : "Save & exit"}</Btn>
+            {!completed && mode !== "text" && <InterviewMedia mode={mode} question={session.turns.at(-1)?.question} disabled={busy} onTranscript={setAnswer} onMetrics={setSpeechMetrics} onRecording={setRecording}/>}
+            {!completed && <Btn variant="subtle" disabled={busy || recording} onClick={()=>perform(()=>finishInterview(session._id))}>Finish interview</Btn>}
+            <Btn variant="subtle" disabled={busy || recording} onClick={()=>perform(()=>getInterview(session._id), true)}>Reload saved session</Btn>
+            <Btn variant="subtle" disabled={busy || recording} onClick={onEnd}>{completed ? "Back to history" : "Save & exit"}</Btn>
           </div>
         </Card>
         <div className="lg:col-span-2 flex flex-col gap-3">
@@ -214,15 +226,17 @@ function InterviewRoom({ session, setSession, onEnd }) {
                 {turn.answer && <div className="rounded-xl p-3 bg-white/5" style={{color:C.text}}><strong>Your answer</strong><p className="mt-1 whitespace-pre-wrap">{turn.answer}</p></div>}
                 {Number.isInteger(turn.score) && <div className="rounded-xl p-3" style={{background:C.greenBg,color:C.text}}>
                   <strong>AI feedback · {turn.score}/100</strong><p className="mt-1 whitespace-pre-wrap">{turn.feedback}</p><p className="mt-2 whitespace-pre-wrap"><strong>Improve:</strong> {turn.improvement}</p>
+                  {turn.speech && <p className="mt-2 text-xs" style={{color:C.muted}}>Recording estimate: {turn.speech.durationSeconds}s · {turn.speech.wordCount} words · {turn.speech.wordsPerMinute} words/min (not used for scoring)</p>}
                 </div>}
               </div>)}
             </div>
             {error && <p role="alert" className="mt-3" style={{color:C.red}}>{error}</p>}
             {completed ? <p className="mt-4" style={{color:C.green,fontWeight:700}}>Interview completed. Review your feedback above.</p> :
               <form onSubmit={submit} className="mt-4 flex flex-col gap-2">
-                <textarea value={answer} onChange={e=>setAnswer(e.target.value)} maxLength={4000} disabled={busy} rows={5} placeholder="Type your answer…" className="rounded-xl bg-white/5 border border-white/10 p-3 text-white" aria-label="Interview answer"/>
+                <textarea value={answer} onChange={e=>setAnswer(e.target.value)} maxLength={4000} disabled={busy || recording} rows={5} placeholder={mode === "text" ? "Type your answer…" : "Speak or type, then review your answer…"} className="rounded-xl bg-white/5 border border-white/10 p-3 text-white" aria-label="Interview answer"/>
                 <p style={{color:C.muted,fontSize:12}}>{answer.length}/4000 characters</p>
-                <button type="submit" disabled={busy || !answer.trim()} className="rounded-xl p-3 font-semibold disabled:opacity-40" style={{background:C.accent,color:"#fff"}}>{busy?"Processing…":"Submit answer"}</button>
+                {speechMetrics && <p style={{color:C.muted,fontSize:12}}>Original recording: {speechMetrics.wordCount} words in {speechMetrics.durationSeconds}s. Editing the transcript does not change this estimate.</p>}
+                <button type="submit" disabled={busy || recording || !answer.trim()} className="rounded-xl p-3 font-semibold disabled:opacity-40" style={{background:C.accent,color:"#111"}}>{busy?"Processing…":"Submit answer"}</button>
               </form>}
           </Card>
         </div>
@@ -234,10 +248,11 @@ function InterviewRoom({ session, setSession, onEnd }) {
 /* ═══════════════════════════════════════════════════════════════
    SETUP WIZARD
 ═══════════════════════════════════════════════════════════════ */
-function SetupWizard({ onStart }) {
+function SetupWizard({ onStart, starting }) {
   const [step,       setStep]       = useState(1);
   const [selType,    setSelType]    = useState(null);
   const [selCompany, setSelCompany] = useState("");
+  const [mode, setMode] = useState("text");
   const [selDiff,    setSelDiff]    = useState("medium");
   const [showCo,     setShowCo]     = useState(false);
 
@@ -247,6 +262,7 @@ function SetupWizard({ onStart }) {
     const diff = DIFFICULTIES.find(d => d.id === selDiff);
     onStart({
       type:       selType.id,
+      mode,
       typeLabel:  selType.label,
       company:    selCompany,
       difficulty: diff.label,
@@ -312,6 +328,16 @@ function SetupWizard({ onStart }) {
             <p style={{ color: C.muted, fontSize: 13 }}>Optionally target a specific company and choose difficulty.</p>
           </div>
 
+          <div>
+            <label style={{color:C.muted,fontSize:12,fontWeight:700}}>INTERVIEW MODE</label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2">
+              {MODES.map(m => <button type="button" key={m.id} aria-pressed={mode===m.id} onClick={()=>setMode(m.id)}
+                className="rounded-xl p-3 text-left" style={{border:"2px solid "+(mode===m.id?C.accent:C.border),background:mode===m.id?C.accentGlow:"transparent",color:C.text}}>
+                <strong>{m.label}</strong><p style={{color:C.muted,fontSize:11,marginTop:4}}>{m.desc}</p>
+              </button>)}
+            </div>
+            <p className="mt-2" style={{color:C.muted,fontSize:12}}>Voice and video use browser permissions. Text is always available; no camera recordings are saved.</p>
+          </div>
           {/* Company */}
           <div>
             <label style={{ color: C.muted, fontSize: 12, fontWeight: 700, letterSpacing:"0.05em",
@@ -375,12 +401,13 @@ function SetupWizard({ onStart }) {
             <h2 style={{ color: C.text, fontWeight: 800, fontSize: 22, marginBottom: 8 }}>Ready to start?</h2>
             <p style={{ color: C.muted, fontSize: 13, lineHeight:1.7 }}>
               Your AI interviewer <b style={{color:C.accentText}}>Isha</b> is ready.<br/>
-              You'll receive real-time feedback at the end of the session.
+              You'll receive feedback after each answer.
             </p>
           </div>
           <div className="flex flex-col gap-2 w-full max-w-xs">
             {[
               { label:"Type",       val:selType?.label },
+              { label:"Mode", val:MODES.find(m=>m.id===mode)?.label },
               { label:"Company",    val:selCompany || "Any" },
               { label:"Difficulty", val:DIFFICULTIES.find(d=>d.id===selDiff)?.label },
             ].map(r => (
@@ -391,7 +418,7 @@ function SetupWizard({ onStart }) {
               </div>
             ))}
           </div>
-          <Btn variant="primary" size="lg" onClick={startInterview}>
+          <Btn variant="primary" size="lg" onClick={startInterview} disabled={starting}>
             <Ic.Mic/> Start Interview
           </Btn>
         </div>
@@ -433,7 +460,7 @@ function PastInterviews({ onOpen }) {
     {sessions.map(s=><Card key={s._id} className="p-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex-1">
-          <h3 style={{color:C.text,fontWeight:700}}>{s.type} · {s.difficulty}</h3>
+          <h3 style={{color:C.text,fontWeight:700}}>{s.type} · {s.difficulty} · {s.mode || "text"}</h3>
           <p style={{color:C.muted,fontSize:13}}>{s.company || "General practice"} · {new Date(s.createdAt).toLocaleDateString()} · {s.status}</p>
         </div>
         <span style={{color:C.text}}>{s.score == null ? "Not scored" : s.score + "/100"}</span>
@@ -456,7 +483,7 @@ function TabBar({ active, onChange }) {
           className="px-5 py-2 rounded-xl font-semibold transition-all"
           style={{ fontSize:13,
             background: active===t ? C.accent : "transparent",
-            color:      active===t ? "#fff" : C.muted,
+            color:      active===t ? "#111" : C.muted,
             boxShadow:  active===t ? "0 2px 12px rgba(124,58,237,0.35)" : "none" }}>
           {t}
         </button>
@@ -478,7 +505,7 @@ export default function InterviewsPage() {
   const handleStart = async config => {
     if(startLock.current)return;
     startLock.current=true;setStarting(true);setError("");
-    try { setSession(await startInterview({type:config.type,company:config.company,difficulty:config.difficulty.toLowerCase()})); }
+    try { setSession(await startInterview({type:config.type,company:config.company,difficulty:config.difficulty.toLowerCase(),mode:config.mode})); }
     catch(e){setError(e.response?.data?.message || "Could not start interview. Please retry.");}
     finally{startLock.current=false;setStarting(false);}
   };
@@ -510,7 +537,7 @@ export default function InterviewsPage() {
 
       {error && <p role="alert" style={{color:C.red}}>{error}</p>}
       {starting && <p style={{color:C.muted}}>Generating first question…</p>}
-      {tab === "Practice" && <SetupWizard onStart={handleStart}/>}
+      {tab === "Practice" && <SetupWizard onStart={handleStart} starting={starting}/>}
       {tab === "Past Sessions" && <PastInterviews onOpen={setSession}/>}
     </div>
   );

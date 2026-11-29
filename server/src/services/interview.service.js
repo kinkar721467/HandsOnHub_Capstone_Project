@@ -82,3 +82,15 @@ export function averageScore(turns) {
   const scored = turns.filter(t => Number.isInteger(t.score));
   return scored.length ? Math.round(scored.reduce((sum, t) => sum + t.score, 0) / scored.length) : null;
 }
+
+/** Browser-reported practice metrics are descriptive and never affect the AI score. */
+export function validateSpeechMetrics(value, mode) {
+  if (value == null) return undefined;
+  if (!["voice", "video"].includes(mode) || typeof value !== "object" ||
+      !Number.isInteger(value.durationSeconds) || value.durationSeconds < 1 || value.durationSeconds > 120 ||
+      !Number.isInteger(value.wordCount) || value.wordCount < 1 || value.wordCount > 4000) {
+    throw new Error("Invalid speech metrics");
+  }
+  return { durationSeconds: value.durationSeconds, wordCount: value.wordCount,
+    wordsPerMinute: Math.round(value.wordCount * 60 / value.durationSeconds) };
+}

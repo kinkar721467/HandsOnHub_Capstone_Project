@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { averageScore, validateEvaluation, firstQuestion, evaluateAnswer } from "../src/services/interview.service.js";
+import { averageScore, validateEvaluation, firstQuestion, evaluateAnswer, validateSpeechMetrics } from "../src/services/interview.service.js";
 test("average ignores unanswered questions",()=>assert.equal(averageScore([{score:80},{score:61},{}]),71));
 test("no answers have no score",()=>assert.equal(averageScore([{}]),null));
 test("valid evaluation",()=>assert.equal(validateEvaluation({score:75,feedback:"Good",improvement:"Add detail",question:"Why?"},true).score,75));
@@ -33,4 +33,17 @@ test("Groq request uses server key, configured model and structured output", asy
   const result = await evaluateAnswer({type:"technical",difficulty:"easy",company:"",turns:[{question,answer:""}]}, "An HTTP interface");
   assert.equal(result.score, 80);
   assert.equal(result.question, "How do you handle errors?");
+});
+
+test("speech rate is calculated from recording duration and words",()=>{
+  assert.deepEqual(validateSpeechMetrics({durationSeconds:30,wordCount:60},"voice"),{durationSeconds:30,wordCount:60,wordsPerMinute:120});
+});
+test("speech metrics are optional and rejected for text mode",()=>{
+  assert.equal(validateSpeechMetrics(undefined,"text"),undefined);
+  assert.throws(()=>validateSpeechMetrics({durationSeconds:30,wordCount:60},"text"));
+});
+test("speech metrics reject invalid ranges",()=>{
+  assert.throws(()=>validateSpeechMetrics({durationSeconds:0,wordCount:20},"video"));
+  assert.throws(()=>validateSpeechMetrics({durationSeconds:121,wordCount:20},"video"));
+  assert.throws(()=>validateSpeechMetrics({durationSeconds:20,wordCount:0},"video"));
 });

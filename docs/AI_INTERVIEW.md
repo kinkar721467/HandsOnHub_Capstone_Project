@@ -13,7 +13,7 @@ All routes require the existing Bearer authentication middleware. Each database 
 - POST /api/interviews — start
 - GET /api/interviews — latest 50 sessions
 - GET /api/interviews/:id — resume/review
-- POST /api/interviews/:id/answer — submit { answer, turnIndex }
+- POST /api/interviews/:id/answer — submit { answer, turnIndex, speech? }
 - POST /api/interviews/:id/finish — finish early
 
 The server validates AI JSON, uses version checks to prevent duplicate answer writes, and computes the average of evaluated answers. Scores are formative estimates, not validated hiring predictions. Candidate answers are transmitted to Groq and stored in MongoDB; do not enter secrets or personal data.
@@ -23,4 +23,15 @@ Run from server: node --test test/interview.service.test.js
 Manual integration checks: start with a configured key; submit five answers; verify generated follow-ups and persisted history; reload/resume; finish early; attempt a duplicate turn and an interview belonging to another user; test provider failure and missing key. Verify frontend build using npm run build.
 
 ## Limitations
-Text only; no voice or video. Per-process AI throttling must be replaced by a distributed limiter for multi-instance deployment. Existing authentication weaknesses in the parent branch are outside this feature; fix them before public deployment. No claim of independently validated scoring accuracy. AI-assisted implementation: review and understand the code before academic submission.
+Browser speech recognition support varies, and it may use the browser vendor's online service. Video is a local preview, not an AI video-analysis or recording service. Per-process AI throttling must be replaced by a distributed limiter for multi-instance deployment. Existing authentication weaknesses in the parent branch are outside this feature; fix them before public deployment. No claim of independently validated scoring accuracy. AI-assisted implementation: review and understand the code before academic submission.
+
+## Interview modes (no additional paid API or subscription)
+- Text: type and submit answers.
+- Voice: use browser SpeechSynthesis for question playback (manual or auto-read) and SpeechRecognition/webkitSpeechRecognition for dictation. Start/stop explicitly, review the transcript, then submit.
+- Video: voice mode plus an optional camera-only getUserMedia preview, with explicit enable/disable controls. No video/audio recordings are saved or uploaded by HandsOnHub. Camera access requires localhost or HTTPS.
+- All modes support typed answers and the existing Groq Free-plan model. No extra speech/video SDK or API key is required. Browser speech recognition may be unavailable or use a vendor service; use Chrome/Edge with permissions, or fall back to typing.
+- The database stores mode and optional browser-reported speech metrics (recording duration, recognized word count, calculated WPM). The estimates describe the original recognition window, including pauses, not active speaking time. They do not affect AI evaluation and are not measures of ability, emotion, confidence, or hiring suitability.
+- Old interviews default to text. No migration is required. Microphone, speech playback and webcam tracks are released when exiting the active interview.
+- Do not upgrade Groq to a paid plan. If quota is exhausted, wait for reset; there is no automatic paid-model fallback.
+
+Manual checks: select each mode; read questions aloud; allow/deny microphone and camera; verify editable transcription and recording stats; turn camera off; finish or leave the session and verify devices are released; resume an existing session and check mode/history; test on an unsupported browser using typed answers.
