@@ -28,6 +28,7 @@ const owned = req => ({ _id: req.params.id, user: req.user.id });
 const validId = (req, res, next) => mongoose.isValidObjectId(req.params.id) ? next() : res.status(400).json({ message: "Invalid interview ID." });
 function failure(res, error) {
   console.error("[interview]", error.message);
+  if (error.code === "AI_RATE_LIMIT") return res.status(429).json({ message: "AI free-tier quota or rate limit reached. Retry after the quota resets; saved answers are unchanged." });
   return res.status(503).json({ message: "Interview service unavailable. Please retry; your saved answers are unchanged." });
 }
 router.post("/", allowAI, async (req, res) => {
