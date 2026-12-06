@@ -809,6 +809,41 @@ export default function LandingPage() {
               <h2 id="team-h">The people building HandsOnHub</h2>
             </div>
 
+            <article
+              className="dev folder"
+              style={{
+                background: "var(--blue)",
+                "--tab": "var(--blue)",
+                color: "#fff",
+                marginBottom: "48px",
+                minHeight: "auto",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "20px", flexWrap: "wrap" }}>
+                <div className="av" style={{ background: "#fff", color: "var(--ink)" }} aria-hidden="true">
+                  VS
+                </div>
+                <div>
+                  <span
+                    style={{
+                      display: "inline-block",
+                      fontSize: "12px",
+                      letterSpacing: "0.08em",
+                      textTransform: "uppercase",
+                      opacity: 0.85,
+                      marginBottom: "6px",
+                    }}
+                  >
+                    Faculty Guidance
+                  </span>
+                  <h3>Dr. Vidhi Sood</h3>
+                  <p className="role" style={{ opacity: 0.92 }}>
+                    Associate Professor · School of Computing and AI · Lovely Professional University, Phagwara
+                  </p>
+                </div>
+              </div>
+            </article>
+
             <div className="team">
               {[
                 { initials: "KD", name: "Kinkar Dinda", role: "Developer", bg: "var(--yellow)" },
