@@ -22,7 +22,7 @@ export default function OAuthButtons({ toast }) {
     try {
       const data = await oauthLogin(provider);
       toast?.success(`Signed in with ${provider === "google" ? "Google" : "GitHub"}!`);
-      navigate(getDefaultRoute(data?.user));
+      navigate(getDefaultRoute(data?.user), { replace: true });
     } catch (err) {
       // User closed popup — silent
       if (

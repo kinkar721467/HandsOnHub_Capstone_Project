@@ -52,9 +52,12 @@ export async function authenticate(req, res, next) {
       return res.status(404).json({ message: "User not found." });
     }
 
-    if (user.status === "Suspended") {
+    if (user.status === "Suspended" || user.status === "Blacklisted") {
       return res.status(403).json({
-        message: "Your account has been suspended. Contact support.",
+        message:
+          user.status === "Blacklisted"
+            ? "Your account has been blacklisted. Contact administration."
+            : "Your account has been suspended. Contact support.",
       });
     }
 

@@ -1,87 +1,98 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAdmin } from "../context/AdminContext";
 import { ADMIN_PATHS, AdminIcon } from "../components/AdminIcons";
-import { avatarColor, buildGrowthSeries, formatNum, initials } from "../data/adminData";
+import { avatarColor, formatNum, initials } from "../data/adminData";
+import { resolveMediaUrl } from "../../../shared/utils/mediaUrl";
 
 export default function AdminOverviewPage() {
-  const { users, courses, jobs, sync } = useAdmin();
+  const { users, overview, loading, error, refresh, toggleUserStatus } = useAdmin();
   const navigate = useNavigate();
-  const [rng, setRng] = useState(30);
 
-  const growthData = useMemo(() => buildGrowthSeries(rng), [rng]);
-  const maxGrowth = useMemo(() => Math.max(...growthData) * 1.1, [growthData]);
+  const stats = useMemo(() => {
+    const s = overview?.stats;
+    if (s && users.length === 0) {
+      return {
+        totalUsers: s.totalUsers || 0,
+        activeUsers: s.activeUsers || 0,
+        verifiedCoders: 0,
+        restrictedUsers: s.suspendedUsers || 0,
+      };
+    }
+    return {
+      totalUsers: users.length || s?.totalUsers || 0,
+      activeUsers: users.filter((u) => u.status === "Active").length || s?.activeUsers || 0,
+      verifiedCoders: users.filter((u) => (u.verifiedPlatforms || 0) > 0).length,
+      restrictedUsers: users.filter(
+        (u) => u.status === "Suspended" || u.status === "Blacklisted"
+      ).length,
+    };
+  }, [overview, users]);
 
-  const badSync = sync.filter((s) => s.status !== "Healthy");
-  const pendingUsers = users.filter((u) => u.status === "Pending");
+  const breakdown = useMemo(() => {
+    const total = Math.max(users.length, 1);
+    const verified = users.filter((u) => u.verified).length;
+    const coders = users.filter((u) => (u.verifiedPlatforms || 0) > 0).length;
+    const resumes = users.filter((u) => u.hasResume).length;
+    const providers = ["local", "google", "github"].map((p) => ({
+      name: p,
+      count: users.filter((u) => u.provider === p).length,
+    }));
+    return {
+      total: users.length,
+      verified,
+      coders,
+      resumes,
+      verifiedPct: Math.round((verified / total) * 100),
+      codersPct: Math.round((coders / total) * 100),
+      resumesPct: Math.round((resumes / total) * 100),
+      providers,
+    };
+  }, [users]);
 
-  const attention = [
-    ...badSync.map((s) => ({
-      title: `${s.name} sync is ${s.status.toLowerCase()}`,
-      sub: `${s.rate}% success in the last 24h`,
-      to: "/admin/sync",
-    })),
-    ...pendingUsers.map((u) => ({
-      title: `Approve ${u.name}`,
-      sub: `Waiting since ${u.joined}`,
-      to: "/admin/users",
-    })),
-  ].slice(0, 6);
+  const topUsers = useMemo(() => {
+    return [...users]
+      .filter((u) => u.status === "Active" && (u.globalScore > 0 || u.totalSolved > 0))
+      .sort((a, b) => (b.globalScore || 0) - (a.globalScore || 0))
+      .slice(0, 5);
+  }, [users]);
+
+  const pendingUsers = useMemo(
+    () => users.filter((u) => u.status === "Pending").slice(0, 5),
+    [users]
+  );
 
   const kpis = [
-    {
-      val: formatNum(12480 + Math.max(0, users.length - 14)),
-      label: "Total users",
-      icon: ADMIN_PATHS.users,
-      color: "var(--acc)",
-      delta: "+8.2%",
-    },
-    {
-      val: formatNum(1962),
-      label: "Active today",
-      icon: ADMIN_PATHS.act,
-      color: "var(--e)",
-      delta: "+3.1%",
-    },
-    {
-      val: `${courses.filter((c) => c.status === "Published").length}/${courses.length}`,
-      label: "Courses published",
-      icon: ADMIN_PATHS.book,
-      color: "var(--b)",
-      delta: "",
-    },
-    {
-      val: jobs.filter((j) => j.status === "Open").length,
-      label: "Open jobs",
-      icon: ADMIN_PATHS.brief,
-      color: "var(--m)",
-      delta: "+2",
-    },
+    { val: formatNum(stats.totalUsers), label: "Total Users", icon: ADMIN_PATHS.users, color: "var(--acc)" },
+    { val: formatNum(stats.activeUsers), label: "Active Accounts", icon: ADMIN_PATHS.act, color: "var(--e)" },
+    { val: formatNum(stats.verifiedCoders), label: "Verified Platforms", icon: ADMIN_PATHS.grid, color: "var(--b)" },
+    { val: formatNum(stats.restrictedUsers), label: "Suspended / Blacklisted", icon: ADMIN_PATHS.x, color: "var(--h)" },
   ];
-
-  const W = 640;
-  const H = 220;
-  const pb = 22;
-  const barW = (W - 10) / growthData.length;
 
   return (
     <>
       <div className="ph">
         <div>
-          <h2>Welcome back, Admin</h2>
-          <div className="sub">
-            Here is what is happening on HandsOnHub today.
-          </div>
+          <h2>Admin Overview</h2>
+          <div className="sub">Platform growth, top performers, and user health in real time.</div>
         </div>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => navigate("/admin/users")}
-        >
-          <AdminIcon>{ADMIN_PATHS.users}</AdminIcon>
-          Manage users
-        </button>
+        <div className="bar">
+          <button type="button" className="ghost" onClick={refresh} disabled={loading}>
+            <AdminIcon>{ADMIN_PATHS.sync}</AdminIcon>
+            {loading ? "Refreshing…" : "Refresh"}
+          </button>
+          <button type="button" className="btn" onClick={() => navigate("/admin/users")}>
+            <AdminIcon>{ADMIN_PATHS.users}</AdminIcon>
+            Manage Users
+          </button>
+        </div>
       </div>
+
+      {error && (
+        <div className="card" style={{ borderColor: "var(--h)", color: "var(--h)" }}>
+          {error}
+        </div>
+      )}
 
       <section className="kpis">
         {kpis.map((k) => (
@@ -90,10 +101,7 @@ export default function AdminOverviewPage() {
               <AdminIcon>{k.icon}</AdminIcon>
             </div>
             <div>
-              <b>
-                {k.val}
-                {k.delta && <span className="dl">{k.delta}</span>}
-              </b>
+              <b>{loading && !users.length ? "—" : k.val}</b>
               <span>{k.label}</span>
             </div>
           </div>
@@ -101,185 +109,275 @@ export default function AdminOverviewPage() {
       </section>
 
       <section className="g2">
+        {/* Top Ranked Users */}
         <div className="card">
           <div className="hd">
             <div>
               <h3>
                 <AdminIcon>{ADMIN_PATHS.act}</AdminIcon>
-                New signups
+                Top Performers
               </h3>
-              <div className="sub">Students joining per day</div>
+              <div className="sub">Highest scoring active users across the platform</div>
             </div>
-            <div className="tabs">
-              {[7, 30, 90].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  className={rng === n ? "on" : ""}
-                  onClick={() => setRng(n)}
-                >
-                  {n}d
-                </button>
-              ))}
-            </div>
+            <button type="button" className="ghost" onClick={() => navigate("/admin/users")}>
+              Leaderboard →
+            </button>
           </div>
 
-          <svg
-            className="ch"
-            viewBox={`0 0 ${W} ${H}`}
-            preserveAspectRatio="none"
-            role="img"
-            aria-label="New signups chart"
-          >
-            {[0, 1, 2].map((i) => {
-              const y = 10 + (i * (H - pb - 10)) / 2;
-              return (
-                <line
-                  key={i}
-                  x1="0"
-                  x2={W}
-                  y1={y}
-                  y2={y}
-                  stroke="var(--line)"
-                  strokeDasharray="3 5"
-                />
-              );
-            })}
-            {growthData.map((val, i) => {
-              const h = (val / maxGrowth) * (H - pb - 10);
-              return (
-                <rect
-                  key={i}
-                  x={5 + i * barW + barW * 0.15}
-                  y={H - pb - h}
-                  width={barW * 0.7}
-                  height={h}
-                  rx={Math.min(5, barW * 0.3)}
-                  fill={
-                    i === growthData.length - 1
-                      ? "var(--acc)"
-                      : "color-mix(in srgb,var(--acc) 45%,var(--card2))"
-                  }
-                >
-                  <title>{val} signups</title>
-                </rect>
-              );
-            })}
-          </svg>
+          {topUsers.length === 0 ? (
+            <div style={{ color: "var(--mu)", padding: "24px 0", fontSize: 13.5 }}>
+              No ranked users with verified platforms yet.
+            </div>
+          ) : (
+            <div>
+              {topUsers.map((u, idx) => {
+                const avatarUrl = resolveMediaUrl(u.avatar);
+                return (
+                  <div
+                    key={u.id}
+                    className="row"
+                    style={{
+                      cursor: "pointer",
+                      ...(idx === 0 ? { borderTop: 0, paddingTop: 0 } : {}),
+                    }}
+                    onClick={() => u.username && navigate(`/admin/u/${u.username}`)}
+                  >
+                    <b style={{ width: 24, color: idx < 3 ? "var(--m)" : "var(--mu)" }}>
+                      #{idx + 1}
+                    </b>
+                    {avatarUrl ? (
+                      <img
+                        src={avatarUrl}
+                        alt={u.name}
+                        className="av"
+                        style={{ objectFit: "cover" }}
+                      />
+                    ) : (
+                      <div className="av" style={{ background: avatarColor(u.name) }}>
+                        {initials(u.name)}
+                      </div>
+                    )}
+                    <div className="t">
+                      <b>{u.name}</b>
+                      <small>
+                        {u.college !== "—" ? u.college : `@${u.username}`} · {u.totalSolved || 0} solved
+                      </small>
+                    </div>
+                    <b style={{ color: "var(--acc)" }}>
+                      {Number(u.globalScore || 0).toLocaleString("en-IN")} pts
+                    </b>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
+        {/* Platform Health & Auth */}
         <div className="card">
           <div className="hd">
-            <h3>
-              <AdminIcon>{ADMIN_PATHS.sync}</AdminIcon>
-              Platform sync health
-            </h3>
-          </div>
-          {sync.slice(0, 6).map((s) => (
-            <div key={s.id} className="row">
-              <span
-                className="dot"
-                style={{
-                  background: `var(--${s.status === "Healthy" ? "e" : s.status === "Degraded" ? "m" : "h"})`,
-                }}
-              />
-              <div className="t">
-                <b>{s.name}</b>
-                <small>{s.lastSync}</small>
-              </div>
-              <span className={`pill p-${s.status}`}>{s.rate}%</span>
+            <div>
+              <h3>
+                <AdminIcon>{ADMIN_PATHS.grid}</AdminIcon>
+                Platform Health
+              </h3>
+              <div className="sub">Verification, coding syncs, and sign-in distribution</div>
             </div>
-          ))}
+          </div>
+
+          <div style={{ display: "grid", gap: 4 }}>
+            <div className="row" style={{ borderTop: 0, paddingTop: 0 }}>
+              <div className="t">
+                <b>Verified Emails</b>
+                <small>
+                  {breakdown.verified} of {breakdown.total} users verified
+                </small>
+              </div>
+              <div className="bar">
+                <div className="trk" style={{ width: 110 }}>
+                  <i style={{ width: `${breakdown.verifiedPct}%`, background: "var(--e)" }} />
+                </div>
+                <b>{breakdown.verifiedPct}%</b>
+              </div>
+            </div>
+
+            <div className="row">
+              <div className="t">
+                <b>Coding Platforms Linked</b>
+                <small>{breakdown.coders} users with verified coding stats</small>
+              </div>
+              <div className="bar">
+                <div className="trk" style={{ width: 110 }}>
+                  <i style={{ width: `${breakdown.codersPct}%`, background: "var(--acc)" }} />
+                </div>
+                <b>{breakdown.codersPct}%</b>
+              </div>
+            </div>
+
+            <div className="row">
+              <div className="t">
+                <b>Resume Uploaded</b>
+                <small>{breakdown.resumes} users have uploaded a resume</small>
+              </div>
+              <div className="bar">
+                <div className="trk" style={{ width: 110 }}>
+                  <i style={{ width: `${breakdown.resumesPct}%`, background: "var(--b)" }} />
+                </div>
+                <b>{breakdown.resumesPct}%</b>
+              </div>
+            </div>
+
+            <div className="row">
+              <div className="t">
+                <b>Auth Providers</b>
+                <small>Account sign-in methods</small>
+              </div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {breakdown.providers.map((p) => (
+                  <span key={p.name} className="pill" style={{ textTransform: "capitalize" }}>
+                    {p.name}: {p.count}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="g2">
-        <div className="card">
-          <div className="hd">
-            <h3>
-              <AdminIcon>{ADMIN_PATHS.users}</AdminIcon>
-              Recent signups
-            </h3>
-            <button
-              type="button"
-              className="ghost"
-              onClick={() => navigate("/admin/users")}
-            >
-              View all
-            </button>
-          </div>
-          <div className="tw">
-            <table>
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>College</th>
-                  <th>Status</th>
-                  <th>Joined</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.slice(0, 5).map((u) => (
-                  <tr key={u.email}>
-                    <td>
-                      <div className="who">
-                        <div
-                          className="av"
-                          style={{ background: avatarColor(u.name) }}
-                        >
-                          {initials(u.name)}
-                        </div>
-                        <div>
-                          <b>{u.name}</b>
-                          <small>{u.email}</small>
-                        </div>
-                      </div>
-                    </td>
-                    <td>{u.college}</td>
-                    <td>
-                      <span className={`pill p-${u.status}`}>{u.status}</span>
-                    </td>
-                    <td>{u.joined}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card">
+      {pendingUsers.length > 0 && (
+        <section className="card">
           <div className="hd">
             <h3>
               <AdminIcon>{ADMIN_PATHS.warn}</AdminIcon>
-              Needs attention
+              Pending Approvals ({pendingUsers.length})
             </h3>
           </div>
-          {attention.map((a) => (
-            <div key={a.title} className="row">
+          {pendingUsers.map((u, idx) => {
+            const avatarUrl = resolveMediaUrl(u.avatar);
+            return (
               <div
-                className="sic"
-                style={{
-                  "--c": "var(--m)",
-                  width: 34,
-                  height: 34,
-                  borderRadius: 10,
-                }}
+                key={u.id || u.email}
+                className="row"
+                style={idx === 0 ? { borderTop: 0, paddingTop: 0 } : undefined}
               >
-                <AdminIcon>{ADMIN_PATHS.warn}</AdminIcon>
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={u.name}
+                    className="av"
+                    style={{ objectFit: "cover" }}
+                  />
+                ) : (
+                  <div className="av" style={{ background: avatarColor(u.name) }}>
+                    {initials(u.name)}
+                  </div>
+                )}
+                <div className="t">
+                  <b>{u.name}</b>
+                  <small>
+                    {u.email} · {u.college}
+                  </small>
+                </div>
+                <button type="button" className="ghost" onClick={() => toggleUserStatus(u)}>
+                  Approve
+                </button>
               </div>
-              <div className="t">
-                <b>{a.title}</b>
-                <small>{a.sub}</small>
-              </div>
-              <button
-                type="button"
-                className="ghost"
-                onClick={() => navigate(a.to)}
-              >
-                Open
-              </button>
-            </div>
-          ))}
+            );
+          })}
+        </section>
+      )}
+
+      {/* Full-width Recent Signups */}
+      <section className="card">
+        <div className="hd">
+          <div>
+            <h3>
+              <AdminIcon>{ADMIN_PATHS.users}</AdminIcon>
+              Recent Signups
+            </h3>
+            <div className="sub">Latest users who joined HandsOnHub</div>
+          </div>
+          <button type="button" className="ghost" onClick={() => navigate("/admin/users")}>
+            View All Users →
+          </button>
+        </div>
+
+        <div className="tw">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>College & Location</th>
+                <th>Progress</th>
+                <th>Status</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.length ? (
+                users.slice(0, 6).map((u) => {
+                  const avatarUrl = resolveMediaUrl(u.avatar);
+                  const loc = [u.state, u.country].filter(Boolean).join(", ");
+                  const joined = u.createdAt
+                    ? new Date(u.createdAt).toLocaleDateString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : u.joined || "—";
+
+                  return (
+                    <tr
+                      key={u.id || u.email}
+                      className="cl"
+                      onClick={() => u.username && navigate(`/admin/u/${u.username}`)}
+                    >
+                      <td>
+                        <div className="who">
+                          {avatarUrl ? (
+                            <img
+                              src={avatarUrl}
+                              alt={u.name}
+                              className="av"
+                              style={{ objectFit: "cover" }}
+                            />
+                          ) : (
+                            <div className="av" style={{ background: avatarColor(u.name) }}>
+                              {initials(u.name)}
+                            </div>
+                          )}
+                          <div>
+                            <b>{u.name}</b>
+                            <small>
+                              @{u.username} · {u.email}
+                            </small>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{u.college}</div>
+                        <div className="sub">{loc || "—"}</div>
+                      </td>
+                      <td>
+                        <span style={{ fontWeight: 600 }}>{u.totalSolved || 0} solved</span>{" "}
+                        <span className="sub">· {u.globalScore || 0} pts</span>
+                      </td>
+                      <td>
+                        <span className={`pill p-${u.status}`}>{u.status}</span>
+                      </td>
+                      <td className="sub">{joined}</td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={5} style={{ textAlign: "center", color: "var(--mu)", padding: 28 }}>
+                    {loading ? "Loading users…" : "No users found."}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       </section>
     </>

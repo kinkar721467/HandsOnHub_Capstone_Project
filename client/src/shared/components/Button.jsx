@@ -8,6 +8,40 @@ export default function Button({
   style: extraStyle = {},
   ...props
 }) {
+  if (variant === "save") {
+    return (
+      <button
+        type="button"
+        {...props}
+        disabled={loading || props.disabled}
+        className={`px-6 py-2.5 rounded-xl text-sm font-semibold text-[#09090b] transition-all duration-200
+                   hover:bg-zinc-200 active:scale-95 ${className}`}
+        style={{
+          background: "#ffffff",
+          boxShadow: "0 0 20px rgba(255,255,255,0.12)",
+          ...extraStyle,
+        }}
+      >
+        {children}
+      </button>
+    );
+  }
+
+  if (variant === "admin" || variant === "admin-ghost") {
+    const baseCls = variant === "admin" ? "btn" : "ghost";
+    return (
+      <button
+        type="button"
+        {...props}
+        disabled={loading || props.disabled}
+        className={`${baseCls}${className ? ` ${className}` : ""}`}
+        style={extraStyle}
+      >
+        {children}
+      </button>
+    );
+  }
+
   const variants = {
     primary:
       "text-[#09090b] font-semibold hover:bg-zinc-200",

@@ -25,6 +25,14 @@ const config = {
   GOOGLE_CLIENT_SECRET:   process.env.GOOGLE_CLIENT_SECRET || "",
   GOOGLE_REFRESH_TOKEN:   process.env.GOOGLE_REFRESH_TOKEN || "",
   GOOGLE_USER:            process.env.GOOGLE_USER || "",
+  // LLM CV Parser (Groq)
+  GROQ_API_KEY:           process.env.GROQ_API_KEY || "",
+  GROQ_MODEL:             process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+  CV_LLM_TIMEOUT_MS:      Number(process.env.CV_LLM_TIMEOUT_MS || 20000),
+  // Postgres & Redis (platform sync & dashboard cache)
+  DATABASE_URL:           process.env.DATABASE_URL || "",
+  REDIS_URL:              process.env.REDIS_URL || "",
+  DASHBOARD_CACHE_TTL_SEC: Number(process.env.DASHBOARD_CACHE_TTL_SEC || 300),
 };
 
 export default config;

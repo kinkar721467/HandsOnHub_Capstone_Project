@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import Button from "../../../shared/components/Button";
+import Input from "../../../shared/components/Input";
+
+const MailIcon = (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/>
+  </svg>
+);
 
 export default function ForgotPasswordForm({ onCodeSent, onBack, toast }) {
   const { forgotPassword, pending } = useAuth();
@@ -44,19 +51,15 @@ export default function ForgotPasswordForm({ onCodeSent, onBack, toast }) {
         </div>
       )}
 
-      {/* Email */}
-      <div className="relative">
-        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/>
-          </svg>
-        </span>
-        <input type="email" required autoComplete="email" placeholder="Enter your email address"
-          value={email} onChange={(e) => setEmail(e.target.value)}
-          className="w-full py-3 pl-10 pr-4 rounded-xl text-sm text-white placeholder-gray-600 bg-white/5
-            border border-white/8 hover:border-white/15 transition-all duration-200
-            focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/30" />
-      </div>
+      <Input
+        type="email"
+        required
+        autoComplete="email"
+        placeholder="Enter your email address"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        icon={MailIcon}
+      />
 
       <Button type="submit" loading={pending} className="w-full">
         Send Reset Code

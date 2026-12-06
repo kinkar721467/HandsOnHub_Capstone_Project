@@ -7,6 +7,11 @@ import config        from "../config/config.js";
 import { sendEmail } from "../services/email.service.js";
 import { generateOtp, getOtpHtml, getResetPasswordHtml } from "../utils/utils.js";
 import { resolveUserRole } from "../middlewares/auth.middleware.js";
+import {
+  checkUsernameAvailability,
+  createUserWithUniqueUsername,
+} from "../services/auth.service.js";
+import { ensureUserProfile } from "../services/profile.service.js";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -52,57 +57,55 @@ async function createSession(user, req) {
   return { refreshToken, accessToken, session, role };
 }
 
+export async function usernameAvailable(req, res, next) {
+  try {
+    const { username } = req.validated?.query || req.query;
+    const result = await checkUsernameAvailability(username);
+    return res.status(200).json(result);
+  } catch (err) {
+    return next(err);
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────────
    REGISTER  (email + password)
 ───────────────────────────────────────────────────────────────── */
-export async function register(req, res) {
+export async function register(req, res, next) {
   try {
-    const { username, email, password } = req.body;
+    const { email, password } = req.body;
+    const normalizedEmail = email.toLowerCase();
 
-    if (!username || !email || !password) {
-      return res.status(400).json({ message: "All fields are required." });
-    }
-    if (password.length < 8) {
-      return res.status(400).json({ message: "Password must be at least 8 characters." });
-    }
-
-    const existing = await userModel.findOne({
-      $or: [
-        { username: { $regex: new RegExp(`^${username}$`, "i") } },
-        { email: email.toLowerCase() },
-      ],
-    });
+    const existing = await userModel.findOne({ email: normalizedEmail });
 
     if (existing) {
-      if (existing.email === email.toLowerCase()) {
-        // If they signed up with OAuth before, guide them
-        if (existing.provider !== "local") {
-          return res.status(409).json({
-            message: `This email is linked to ${existing.provider} login. Please sign in with ${existing.provider}.`,
-          });
-        }
-        return res.status(409).json({ message: "An account with this email already exists." });
+      // If they signed up with OAuth before, guide them
+      if (existing.provider !== "local") {
+        return res.status(409).json({
+          message: `This email is linked to ${existing.provider} login. Please sign in with ${existing.provider}.`,
+        });
       }
-      return res.status(409).json({ message: "This username is already taken." });
+      return res.status(409).json({ message: "An account with this email already exists." });
     }
 
     const hashedPassword = hashString(password);
-    const user = await userModel.create({
-      username,
-      email: email.toLowerCase(),
-      password: hashedPassword,
-      provider: "local",
-    });
+    const user = await createUserWithUniqueUsername(
+      {
+        email: normalizedEmail,
+        password: hashedPassword,
+        provider: "local",
+      },
+      normalizedEmail
+    );
 
     // Send OTP
     const otp     = generateOtp();
     const otpHash = hashString(otp);
-    await otpModel.create({ email: email.toLowerCase(), user: user._id, otpHash });
+    await otpModel.create({ email: normalizedEmail, user: user._id, otpHash });
     await sendEmail(
       email,
       "HandsOnHub — Verify your email",
       `Your OTP verification code is: ${otp}  (valid for 10 minutes)`,
-      getOtpHtml(otp, username)
+      getOtpHtml(otp, user.username)
     );
 
     return res.status(201).json({
@@ -110,15 +113,14 @@ export async function register(req, res) {
       user: { username: user.username, email: user.email, verified: false },
     });
   } catch (err) {
-    console.error("[register]", err);
-    return res.status(500).json({ message: "Registration failed. Please try again." });
+    return next(err);
   }
 }
 
 /* ─────────────────────────────────────────────────────────────────
    LOGIN  (email + password)
 ───────────────────────────────────────────────────────────────── */
-export async function login(req, res) {
+export async function login(req, res, next) {
   try {
     const { email, password } = req.body;
 
@@ -144,9 +146,12 @@ export async function login(req, res) {
       });
     }
 
-    if (user.status === "Suspended") {
+    if (user.status === "Suspended" || user.status === "Blacklisted") {
       return res.status(403).json({
-        message: "Your account has been suspended. Please contact support.",
+        message:
+          user.status === "Blacklisted"
+            ? "Your account has been blacklisted. Please contact administration."
+            : "Your account has been suspended. Please contact support.",
       });
     }
 
@@ -156,6 +161,7 @@ export async function login(req, res) {
     }
 
     const { refreshToken, accessToken, role } = await createSession(user, req);
+    await ensureUserProfile(user._id);
     setCookies(res, refreshToken);
 
     return res.status(200).json({
@@ -164,15 +170,14 @@ export async function login(req, res) {
       accessToken,
     });
   } catch (err) {
-    console.error("[login]", err);
-    return res.status(500).json({ message: "Login failed. Please try again." });
+    return next(err);
   }
 }
 
 /* ─────────────────────────────────────────────────────────────────
    VERIFY EMAIL (OTP)
 ───────────────────────────────────────────────────────────────── */
-export async function verifyEmail(req, res) {
+export async function verifyEmail(req, res, next) {
   try {
     const { otp, email } = req.body;
     if (!otp || !email) {
@@ -196,6 +201,7 @@ export async function verifyEmail(req, res) {
 
     // Auto-login: create session so the user lands on dashboard immediately
     const { refreshToken, accessToken, role } = await createSession(user, req);
+    await ensureUserProfile(user._id);
     setCookies(res, refreshToken);
 
     return res.status(200).json({
@@ -204,15 +210,14 @@ export async function verifyEmail(req, res) {
       accessToken,
     });
   } catch (err) {
-    console.error("[verifyEmail]", err);
-    return res.status(500).json({ message: "Verification failed. Please try again." });
+    return next(err);
   }
 }
 
 /* ─────────────────────────────────────────────────────────────────
    FORGOT PASSWORD  — step 1: send reset OTP
 ───────────────────────────────────────────────────────────────── */
-export async function forgotPassword(req, res) {
+export async function forgotPassword(req, res, next) {
   try {
     const { email } = req.body;
     if (!email) {
@@ -249,15 +254,14 @@ export async function forgotPassword(req, res) {
       message: "If that email exists, a reset code has been sent.",
     });
   } catch (err) {
-    console.error("[forgotPassword]", err);
-    return res.status(500).json({ message: "Failed to send reset email. Please try again." });
+    return next(err);
   }
 }
 
 /* ─────────────────────────────────────────────────────────────────
    RESET PASSWORD  — step 2: set new password with token
 ───────────────────────────────────────────────────────────────── */
-export async function resetPassword(req, res) {
+export async function resetPassword(req, res, next) {
   try {
     const { email, token, newPassword } = req.body;
 
@@ -294,15 +298,14 @@ export async function resetPassword(req, res) {
 
     return res.status(200).json({ message: "Password reset successfully! You can now sign in." });
   } catch (err) {
-    console.error("[resetPassword]", err);
-    return res.status(500).json({ message: "Password reset failed. Please try again." });
+    return next(err);
   }
 }
 
 /* ─────────────────────────────────────────────────────────────────
    RESEND OTP
 ───────────────────────────────────────────────────────────────── */
-export async function resendOtp(req, res) {
+export async function resendOtp(req, res, next) {
   try {
     const { email } = req.body;
     if (!email) {
@@ -331,8 +334,7 @@ export async function resendOtp(req, res) {
 
     return res.status(200).json({ message: "A new verification code has been sent." });
   } catch (err) {
-    console.error("[resendOtp]", err);
-    return res.status(500).json({ message: "Failed to resend OTP. Please try again." });
+    return next(err);
   }
 }
 
@@ -367,7 +369,7 @@ export async function refreshToken(req, res) {
     }
 
     const user = await userModel.findById(decoded.id);
-    if (!user || user.status === "Suspended") {
+    if (!user || user.status === "Suspended" || user.status === "Blacklisted") {
       return res.status(401).json({ message: "Account unavailable. Please sign in again." });
     }
     const role = resolveUserRole(user);
@@ -396,7 +398,7 @@ export async function refreshToken(req, res) {
 /* ─────────────────────────────────────────────────────────────────
    LOGOUT
 ───────────────────────────────────────────────────────────────── */
-export async function logout(req, res) {
+export async function logout(req, res, next) {
   try {
     const token = req.cookies.refreshToken;
     if (token) {
@@ -413,15 +415,14 @@ export async function logout(req, res) {
     });
     return res.status(200).json({ message: "Logged out successfully." });
   } catch (err) {
-    console.error("[logout]", err);
-    return res.status(500).json({ message: "Logout failed." });
+    return next(err);
   }
 }
 
 /* ─────────────────────────────────────────────────────────────────
    LOGOUT ALL DEVICES
 ───────────────────────────────────────────────────────────────── */
-export async function logoutAll(req, res) {
+export async function logoutAll(req, res, next) {
   try {
     const token = req.cookies.refreshToken;
     if (token) {
@@ -438,7 +439,6 @@ export async function logoutAll(req, res) {
     });
     return res.status(200).json({ message: "Logged out from all devices." });
   } catch (err) {
-    console.error("[logoutAll]", err);
-    return res.status(500).json({ message: "Logout failed." });
+    return next(err);
   }
 }

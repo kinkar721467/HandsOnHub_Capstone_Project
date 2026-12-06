@@ -1,11 +1,12 @@
 import crypto from "crypto";
 import userModel from "../models/user.model.js";
 import sessionModel from "../models/session.model.js";
+import * as adminService from "../services/admin.service.js";
 
 /**
  * GET /api/admin/overview
  */
-export async function getOverview(_req, res) {
+export async function getOverview(_req, res, next) {
   try {
     const [totalUsers, activeUsers, pendingUsers, suspendedUsers] =
       await Promise.all([
@@ -31,51 +32,51 @@ export async function getOverview(_req, res) {
       recentUsers,
     });
   } catch (err) {
-    console.error("[admin.getOverview]", err);
-    return res.status(500).json({ message: "Failed to load admin overview." });
+    return next(err);
   }
 }
 
 /**
  * GET /api/admin/users
  */
-export async function listUsers(req, res) {
+export async function listUsers(req, res, next) {
   try {
-    const { status = "All", q = "" } = req.query;
-    const filter = {};
-
-    if (status && status !== "All") {
-      filter.status = status;
-    }
-
-    if (q.trim()) {
-      const regex = new RegExp(q.trim(), "i");
-      filter.$or = [{ username: regex }, { email: regex }, { college: regex }];
-    }
-
-    const users = await userModel
-      .find(filter)
-      .sort({ createdAt: -1 })
-      .select("username email college solved plan status role verified createdAt");
-
-    return res.status(200).json({ users });
+    const result = await adminService.listAdminStudents(req.query);
+    return res.status(200).json(result);
   } catch (err) {
-    console.error("[admin.listUsers]", err);
-    return res.status(500).json({ message: "Failed to load users." });
+    return next(err);
+  }
+}
+
+/**
+ * GET /api/admin/users/:id
+ */
+export async function getUserById(req, res, next) {
+  try {
+    const detail = await adminService.getAdminStudentDetail(req.params.id);
+    return res.status(200).json({ success: true, data: detail });
+  } catch (err) {
+    return next(err);
   }
 }
 
 /**
  * PATCH /api/admin/users/:id
  */
-export async function updateUser(req, res) {
+export async function updateUser(req, res, next) {
   try {
     const { id } = req.params;
-    const { status, plan, role } = req.body;
+    const { status, moderationReason, plan, role } = req.body;
 
     const updates = {};
-    if (status && ["Active", "Pending", "Suspended"].includes(status)) {
+    if (status && ["Active", "Pending", "Suspended", "Blacklisted"].includes(status)) {
       updates.status = status;
+      if (status === "Active") {
+        updates.moderationReason = "";
+      }
+    }
+    if (moderationReason !== undefined) {
+      updates.moderationReason = moderationReason;
     }
     if (plan && ["Free", "Pro"].includes(plan)) {
       updates.plan = plan;
@@ -85,14 +86,14 @@ export async function updateUser(req, res) {
     }
 
     const user = await userModel
-      .findByIdAndUpdate(id, updates, { new: true })
-      .select("username email college solved plan status role verified createdAt");
+      .findByIdAndUpdate(id, updates, { returnDocument: "after" })
+      .select("username email college solved plan status moderationReason role verified createdAt");
 
     if (!user) {
       return res.status(404).json({ message: "User not found." });
     }
 
-    if (updates.status === "Suspended") {
+    if (updates.status === "Suspended" || updates.status === "Blacklisted") {
       await sessionModel.updateMany(
         { user: user._id, revoked: false },
         { revoked: true }
@@ -101,31 +102,39 @@ export async function updateUser(req, res) {
 
     return res.status(200).json({ user });
   } catch (err) {
-    console.error("[admin.updateUser]", err);
-    return res.status(500).json({ message: "Failed to update user." });
+    return next(err);
   }
 }
 
 /**
  * POST /api/admin/users/invite
  */
-export async function inviteUser(req, res) {
+export async function inviteUser(req, res, next) {
   try {
     const { username, email, college } = req.body;
-    if (!username || !email) {
-      return res.status(400).json({ message: "Name and email are required." });
-    }
+    const normalizedUsername = username.trim().toLowerCase();
+    const normalizedEmail = email.trim().toLowerCase();
 
-    const exists = await userModel.findOne({ email: email.toLowerCase() });
+    const exists = await userModel
+      .findOne({
+        $or: [{ email: normalizedEmail }, { username: normalizedUsername }],
+      })
+      .collation({ locale: "en", strength: 2 });
+
     if (exists) {
+      if (exists.email === normalizedEmail) {
+        return res
+          .status(409)
+          .json({ message: "A user with this email already exists." });
+      }
       return res
         .status(409)
-        .json({ message: "A user with this email already exists." });
+        .json({ message: "This username is already taken." });
     }
 
     const user = await userModel.create({
-      username: username.trim(),
-      email: email.trim().toLowerCase(),
+      username: normalizedUsername,
+      email: normalizedEmail,
       password: crypto.randomBytes(24).toString("hex"),
       college: college?.trim() || "—",
       status: "Pending",
@@ -148,7 +157,6 @@ export async function inviteUser(req, res) {
       },
     });
   } catch (err) {
-    console.error("[admin.inviteUser]", err);
-    return res.status(500).json({ message: "Failed to invite user." });
+    return next(err);
   }
 }

@@ -1,73 +1,103 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import AuthPage          from "../features/auth/pages/AuthPage";
-import DashboardLayout   from "../features/dashboard/layouts/DashboardLayout";
-import HomePage          from "../features/dashboard/pages/HomePage";
-import CoursesPage       from "../features/dashboard/pages/CoursesPage";
-import CourseDetailPage  from "../features/dashboard/pages/CourseDetailPage";
-import ProfilePage       from "../features/profile/pages/ProfilePage";
-import OverviewPage      from "../features/dashboard/pages/OverviewPage";
-import ToolsPage         from "../features/dashboard/pages/ToolsPage";
-import JobProfilesPage   from "../features/dashboard/pages/JobProfilesPage";
-import InterviewsPage    from "../features/dashboard/pages/InterviewsPage";
-import AdminLayout       from "../features/admin/layouts/AdminLayout";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { useAuth } from "../features/auth/hooks/useAuth";
+import AuthPage from "../features/auth/pages/AuthPage";
+import AppShell from "../shared/layouts/AppShell";
+import HomePage from "../features/dashboard/pages/HomePage";
+import CoursesPage from "../features/dashboard/pages/CoursesPage";
+import ProfilePage from "../features/profile/pages/ProfilePage";
+import PublicProfilePage from "../features/profile/pages/PublicProfilePage";
+import OverviewPage from "../features/dashboard/pages/OverviewPage";
+import JobProfilesPage from "../features/dashboard/pages/JobProfilesPage";
 import AdminOverviewPage from "../features/admin/pages/AdminOverviewPage";
-import AdminUsersPage    from "../features/admin/pages/AdminUsersPage";
-import AdminCoursesPage  from "../features/admin/pages/AdminCoursesPage";
-import AdminJobsPage     from "../features/admin/pages/AdminJobsPage";
-import AdminSyncPage     from "../features/admin/pages/AdminSyncPage";
-import ProtectedRoute    from "./ProtectedRoute";
+import AdminUsersPage from "../features/admin/pages/AdminUsersPage";
+import AdminToolsPage from "../features/admin/pages/AdminToolsPage";
+import ProtectedRoute from "./ProtectedRoute";
 
-/* Inline placeholder — no extra files needed */
-function Placeholder({ label }) {
+const CourseDetailPage = lazy(() => import("../features/dashboard/pages/CourseDetailPage"));
+const ToolsPage = lazy(() => import("../features/dashboard/pages/ToolsPage"));
+const EmbeddedToolWorkspace = lazy(() =>
+  import("../features/dashboard/components/EmbeddedToolWorkspace")
+);
+const InterviewsPage = lazy(() => import("../features/dashboard/pages/InterviewsPage"));
+const AdminCoursesPage = lazy(() => import("../features/admin/pages/AdminCoursesPage"));
+const AdminJobsPage = lazy(() => import("../features/admin/pages/AdminJobsPage"));
+
+function RouteLoader() {
   return (
-    <div className="flex items-center justify-center h-full min-h-[60vh]">
-      <p className="text-gray-500 text-sm">{label} — coming soon</p>
+    <div className="flex min-h-[40vh] items-center justify-center text-sm text-[#8d8d98]">
+      Loading…
     </div>
   );
+}
+
+function Placeholder({ label }) {
+  return (
+    <div className="flex h-full min-h-[60vh] items-center justify-center">
+      <p className="text-sm text-gray-500">{label} — coming soon</p>
+    </div>
+  );
+}
+
+function PublicProfileLayout() {
+  const { user } = useAuth();
+  return user ? <AppShell /> : <Outlet />;
 }
 
 export default function AppRouter() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/auth" element={<AuthPage />} />
+      <Suspense fallback={<RouteLoader />}>
+        <Routes>
+          <Route path="/auth" element={<AuthPage />} />
+          <Route element={<PublicProfileLayout />}>
+            <Route path="/u/:username" element={<PublicProfilePage />} />
+          </Route>
 
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index                        element={<HomePage />} />
-          <Route path="overview"              element={<OverviewPage />} />
-          <Route path="courses"               element={<CoursesPage />} />
-          <Route path="courses/:courseId"     element={<CourseDetailPage />} />
-          <Route path="market"                element={<ToolsPage />} />
-          <Route path="wallet"                element={<JobProfilesPage />} />
-          <Route path="history"               element={<InterviewsPage />} />
-          <Route path="settings"              element={<Placeholder label="Settings" />} />
-          <Route path="profile"               element={<ProfilePage />} />
-        </Route>
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <AppShell />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<HomePage />} />
+            <Route path="overview" element={<OverviewPage />} />
+            <Route path="courses" element={<CoursesPage />} />
+            <Route path="courses/:courseId" element={<CourseDetailPage />} />
+            <Route path="tools" element={<ToolsPage />} />
+            <Route path="tools/:slug" element={<EmbeddedToolWorkspace />} />
+            <Route path="job-profiles" element={<JobProfilesPage />} />
+            <Route path="interviews" element={<InterviewsPage />} />
+            <Route path="market" element={<Navigate to="/dashboard/tools" replace />} />
+            <Route path="wallet" element={<Navigate to="/dashboard/job-profiles" replace />} />
+            <Route path="history" element={<Navigate to="/dashboard/interviews" replace />} />
+            <Route path="settings" element={<Placeholder label="Settings" />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="u/:username" element={<PublicProfilePage />} />
+          </Route>
 
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute allowedRoles={["admin"]}>
-              <AdminLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index           element={<AdminOverviewPage />} />
-          <Route path="users"    element={<AdminUsersPage />} />
-          <Route path="courses"  element={<AdminCoursesPage />} />
-          <Route path="jobs"     element={<AdminJobsPage />} />
-          <Route path="sync"     element={<AdminSyncPage />} />
-        </Route>
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <AppShell variant="admin" />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<AdminOverviewPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="courses" element={<AdminCoursesPage />} />
+            <Route path="tools" element={<AdminToolsPage />} />
+            <Route path="jobs" element={<AdminJobsPage />} />
+            <Route path="u/:username" element={<PublicProfilePage />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Route>
 
-        <Route path="*" element={<Navigate to="/auth" replace />} />
-      </Routes>
+          <Route path="*" element={<Navigate to="/auth" replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

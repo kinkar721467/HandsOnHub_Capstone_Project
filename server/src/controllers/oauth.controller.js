@@ -5,6 +5,9 @@ import jwt          from "jsonwebtoken";
 import crypto       from "crypto";
 import config       from "../config/config.js";
 import { resolveUserRole } from "../middlewares/auth.middleware.js";
+import { createOAuthUserWithRetry } from "../services/auth.service.js";
+import { ensureUserProfile } from "../services/profile.service.js";
+import logger from "../utils/logger.js";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -12,7 +15,7 @@ function hashString(str) {
   return crypto.createHash("sha256").update(str).digest("hex");
 }
 
-export async function oauthLogin(req, res) {
+export async function oauthLogin(req, res, next) {
   try {
     const { idToken, provider } = req.body;
 
@@ -31,7 +34,7 @@ export async function oauthLogin(req, res) {
       try {
         decoded = await adminAuth.verifyIdToken(idToken);
       } catch (err) {
-        console.error("[oauth] Firebase token verification failed:", err.message);
+        logger.warn({ err: err.message }, "Firebase token verification failed");
         return res.status(401).json({ message: "Invalid Firebase token. Please try again." });
       }
     } else {
@@ -80,24 +83,26 @@ export async function oauthLogin(req, res) {
         }
       }
     } else {
-      // New user — create account
-      const base     = name ? name.replace(/\s+/g, "").toLowerCase() : email.split("@")[0];
-      const username = base + Math.floor(Math.random() * 9000 + 1000);
-
-      user = await userModel.create({
-        username,
-        email:      email.toLowerCase(),
-        password:   crypto.randomBytes(32).toString("hex"), // Random — not usable for local login
-        verified:   true,
-        avatar:     picture || null,
-        provider,
-        providerId: uid || null,
-      });
+      // New user — create account with auto-generated username & 11000 race retry
+      user = await createOAuthUserWithRetry(
+        {
+          email:      email.toLowerCase(),
+          password:   crypto.randomBytes(32).toString("hex"), // Random — not usable for local login
+          verified:   true,
+          avatar:     picture || null,
+          provider,
+          providerId: uid || null,
+        },
+        email
+      );
     }
 
-    if (user.status === "Suspended") {
+    if (user.status === "Suspended" || user.status === "Blacklisted") {
       return res.status(403).json({
-        message: "Your account has been suspended. Please contact support.",
+        message:
+          user.status === "Blacklisted"
+            ? "Your account has been blacklisted. Please contact administration."
+            : "Your account has been suspended. Please contact support.",
       });
     }
 
@@ -110,7 +115,8 @@ export async function oauthLogin(req, res) {
       );
     }
 
-    // ── Create session ────────────────────────────────────────────
+    // ── Create session & ensure profile ───────────────────────────
+    await ensureUserProfile(user._id);
     const refreshToken     = jwt.sign({ id: user._id, role }, config.JWT_SECRET, { expiresIn: "7d" });
     const refreshTokenHash = hashString(refreshToken);
 
@@ -148,7 +154,6 @@ export async function oauthLogin(req, res) {
       accessToken,
     });
   } catch (err) {
-    console.error("[oauth] Unhandled error:", err);
-    return res.status(500).json({ message: "OAuth sign-in failed. Please try again." });
+    return next(err);
   }
 }

@@ -1,0 +1,494 @@
+.hoh-tools {
+  --bg: #09090b;
+  --card: #111114;
+  --card2: #17171b;
+  --line: #232329;
+  --tx: #f5f5f7;
+  --mu: #8d8d98;
+  --pri: #fff;
+  --on: #09090b;
+  --acc: #8b7cf6;
+  --e: #34d399;
+  --m: #fbbf24;
+  --h: #fb7185;
+  --b: #38bdf8;
+  color: var(--tx);
+  font: 500 14px/1.5 Manrope, system-ui, sans-serif;
+}
+
+.hoh-tools * {
+  box-sizing: border-box;
+}
+
+.hoh-tools button,
+.hoh-tools input,
+.hoh-tools select,
+.hoh-tools textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.hoh-tools button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.hoh-tools :focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.hoh-tools .ic {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.hoh-tools .wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 16px 56px;
+  display: grid;
+  gap: 16px;
+}
+
+.hoh-tools .card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px;
+}
+
+.hoh-tools .sub {
+  color: var(--mu);
+  font-size: 13px;
+}
+
+.hoh-tools h2 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.hoh-tools h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.hoh-tools .stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.hoh-tools .stat {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 18px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--c) 9%, var(--card)),
+    var(--card) 65%
+  );
+}
+
+.hoh-tools .sic {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c) 16%, var(--card));
+  color: var(--c);
+  flex: none;
+}
+
+.hoh-tools .stat b {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.hoh-tools .stat span {
+  color: var(--mu);
+  font-size: 12.5px;
+}
+
+.hoh-tools .bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.hoh-tools .tabs {
+  display: inline-flex;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 4px;
+  flex-wrap: wrap;
+}
+
+.hoh-tools .tabs button {
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--mu);
+  font-weight: 600;
+}
+
+.hoh-tools .tabs button.on {
+  background: var(--pri);
+  color: var(--on);
+}
+
+.hoh-tools .tabs em {
+  font-style: normal;
+  margin-left: 6px;
+  font-size: 11.5px;
+  opacity: 0.7;
+}
+
+.hoh-tools .inp {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--mu);
+  min-width: 200px;
+  flex: 1;
+  max-width: 320px;
+}
+
+.hoh-tools .inp input {
+  background: none;
+  border: 0;
+  outline: 0;
+  width: 100%;
+  color: var(--tx);
+}
+
+.hoh-tools .fl {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font-size: 12.5px;
+  color: var(--mu);
+}
+
+.hoh-tools .fl.on {
+  border-color: var(--acc);
+  color: var(--tx);
+  background: color-mix(in srgb, var(--acc) 14%, var(--card));
+}
+
+.hoh-tools .grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.hoh-tools .tc {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.hoh-tools .tc.live {
+  cursor: pointer;
+}
+
+.hoh-tools .tc.live:hover {
+  border-color: var(--c, var(--acc));
+  transform: translateY(-2px);
+}
+
+.hoh-tools .tc.soon {
+  opacity: 0.72;
+}
+
+.hoh-tools .tc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hoh-tools .tic {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c) 16%, var(--card2));
+  color: var(--c);
+  border: 1px solid color-mix(in srgb, var(--c) 28%, var(--line));
+}
+
+.hoh-tools .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 8px;
+  padding: 2px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+}
+
+.hoh-tools .pill.live {
+  color: var(--e);
+  border-color: color-mix(in srgb, var(--e) 40%, var(--line));
+  background: color-mix(in srgb, var(--e) 10%, var(--card));
+}
+
+.hoh-tools .pill.soon {
+  color: var(--m);
+  border-color: color-mix(in srgb, var(--m) 40%, var(--line));
+  background: color-mix(in srgb, var(--m) 10%, var(--card));
+}
+
+.hoh-tools .tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hoh-tools .tag {
+  border: 1px solid var(--line);
+  background: var(--card2);
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  color: var(--mu);
+}
+
+.hoh-tools .go {
+  margin-top: auto;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 14px;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.hoh-tools .tc.live:hover .go {
+  border-color: var(--c, var(--acc));
+  background: color-mix(in srgb, var(--c, var(--acc)) 14%, var(--card2));
+}
+
+.hoh-tools .btn {
+  background: var(--pri);
+  color: var(--on);
+  border-radius: 12px;
+  padding: 8px 15px;
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.hoh-tools .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.hoh-tools .ghost {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 7px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--card2);
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.hoh-tools .ghost:hover {
+  border-color: var(--acc);
+}
+
+.hoh-tools .ws-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hoh-tools .g2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.hoh-tools .g3 {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 16px;
+}
+
+.hoh-tools .panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.hoh-tools .panel-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card2);
+}
+
+.hoh-tools .field {
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 12px;
+  color: var(--tx);
+  outline: 0;
+  width: 100%;
+}
+
+.hoh-tools .field:focus {
+  border-color: var(--acc);
+}
+
+.hoh-tools .dsa-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 240px;
+  padding: 20px 16px 12px;
+}
+
+.hoh-tools .dsa-bar {
+  flex: 1;
+  border-radius: 8px 8px 4px 4px;
+  background: color-mix(in srgb, var(--acc) 55%, var(--card2));
+  transition: height 0.2s, background 0.15s;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.hoh-tools .dsa-bar.cmp {
+  background: var(--m);
+  color: #09090b;
+}
+
+.hoh-tools .dsa-bar.ok {
+  background: var(--e);
+  color: #09090b;
+}
+
+.hoh-tools .rx-hl {
+  background: color-mix(in srgb, var(--acc) 32%, transparent);
+  color: var(--tx);
+  border-bottom: 2px solid var(--acc);
+  border-radius: 4px;
+  padding: 0 2px;
+}
+
+.hoh-tools .empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--mu);
+  padding: 36px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+}
+
+@media (max-width: 1020px) {
+  .hoh-tools .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hoh-tools .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hoh-tools .g2,
+  .hoh-tools .g3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hoh-tools .ec-metrics {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.hoh-tools .rx-inputs {
+  grid-template-columns: 1fr 110px;
+}
+
+@media (max-width: 640px) {
+  .hoh-tools .wrap {
+    padding: 8px 4px 40px;
+  }
+  .hoh-tools .grid {
+    grid-template-columns: 1fr;
+  }
+  .hoh-tools .inp {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+  }
+  .hoh-tools .ws-head,
+  .hoh-tools .panel-hd {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hoh-tools .tabs {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .hoh-tools .dsa-bars {
+    gap: 3px;
+    padding: 12px;
+  }
+  .hoh-tools h2 {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hoh-tools .stats,
+  .hoh-tools .ec-metrics,
+  .hoh-tools .rx-inputs {
+    grid-template-columns: 1fr;
+  }
+}

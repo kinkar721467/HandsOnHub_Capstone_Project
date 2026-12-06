@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import Button from "../../../shared/components/Button";
+import Input from "../../../shared/components/Input";
 
 export default function VerifyOtpForm({ email, onVerified, onBack, toast }) {
   const { verifyEmail, resendOtp, pending } = useAuth();
@@ -76,18 +77,14 @@ export default function VerifyOtpForm({ email, onVerified, onBack, toast }) {
         </div>
       ) : (
         <>
-          <input
+          <Input
             type="text"
             required
             maxLength={6}
             placeholder="000000"
             value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-            className="w-full px-4 py-3.5 rounded-xl text-white text-center tracking-[0.4em]
-                       placeholder-gray-600 bg-white/5 border border-white/8
-                       hover:border-white/15 focus:outline-none focus:border-white/30
-                       focus:ring-2 focus:ring-white/20 transition-all duration-200
-                       font-mono text-xl"
+            className="py-3.5 text-center tracking-[0.4em] font-mono text-xl"
             autoComplete="one-time-code"
             inputMode="numeric"
           />

@@ -583,10 +583,31 @@
   .hoh-jobs .wrap {
     padding: 8px 4px 40px;
   }
+  .hoh-jobs .inp {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+  }
+  .hoh-jobs .tabs {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .hoh-jobs .dh,
+  .hoh-jobs .gap {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
   .hoh-jobs .mrow {
     grid-template-columns: 100px 1fr 44px;
   }
   .hoh-jobs .head h2 {
     font-size: 24px;
+  }
+}
+
+@media (max-width: 440px) {
+  .hoh-jobs .stats,
+  .hoh-jobs .kv {
+    grid-template-columns: 1fr;
   }
 }

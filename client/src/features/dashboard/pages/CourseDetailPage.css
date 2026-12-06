@@ -1,0 +1,119 @@
+/* Minimal CSS reserved for SVG dash animation, conic-gradient progress rings, and markdown prose */
+
+.hoh-cd-flow {
+  stroke-dasharray: 6 8;
+  animation: hoh-cd-fl var(--d, 1s) linear infinite;
+}
+
+@keyframes hoh-cd-fl {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoh-cd-flow {
+    animation: none;
+  }
+}
+
+.hoh-cd-ring,
+.hoh-cd-ring-sm {
+  --p: 0;
+  --c: #8b7cf6;
+  border-radius: 50%;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), #17171b 0);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.hoh-cd-ring {
+  width: 80px;
+  height: 80px;
+}
+
+.hoh-cd-ring i {
+  font-style: normal;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #111114;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 17px;
+  color: #f5f5f7;
+}
+
+.hoh-cd-ring-sm {
+  width: 54px;
+  height: 54px;
+}
+
+.hoh-cd-ring-sm i {
+  font-style: normal;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #111114;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 12px;
+  color: #f5f5f7;
+}
+
+.hoh-cd-prose {
+  display: grid;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.hoh-cd-prose h3,
+.hoh-cd-prose h4 {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.hoh-cd-prose p {
+  margin: 0;
+  color: #d4d4d8;
+}
+
+.hoh-cd-prose ul,
+.hoh-cd-prose ol {
+  margin: 0;
+  padding-left: 20px;
+  color: #d4d4d8;
+  display: grid;
+  gap: 6px;
+}
+
+.hoh-cd-prose strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.hoh-cd-prose code {
+  background: #17171b;
+  border: 1px solid #232329;
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 0.9em;
+}
+
+.hoh-cd-prose .formula {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #0f2a26;
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  color: #5eead4;
+  text-align: center;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+}

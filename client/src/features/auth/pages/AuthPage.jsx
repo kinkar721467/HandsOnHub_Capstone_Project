@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth }          from "../hooks/useAuth";
 import { getDefaultRoute }  from "../../../routes/ProtectedRoute";
@@ -8,79 +8,16 @@ import VerifyOtpForm        from "../components/VerifyOtpForm";
 import OAuthButtons         from "../components/OAuthButtons";
 import ForgotPasswordForm   from "../components/ForgotPasswordForm";
 import ResetPasswordForm    from "../components/ResetPasswordForm";
+import { Aurora, Brand, Stars } from "../components/AuthBackdrop";
 import { ToastContainer, useToast } from "../../../shared/components/Toast";
+import Tabs from "../../../shared/components/Tabs";
+import Spinner from "../../../shared/components/Spinner";
 
-/* ─── Aurora + Stars background ─────────────────────────────── */
-function Aurora() {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      <div className="absolute inset-0"
-        style={{ background: "linear-gradient(135deg, #050506 0%, #09090b 45%, #070708 100%)" }} />
-      <div className="absolute rounded-full"
-        style={{ width: 700, height: 700, top: "-25%", left: "-15%", opacity: 0.08,
-          background: "radial-gradient(circle, #ffffff 0%, transparent 70%)",
-          filter: "blur(80px)" }} />
-      <div className="absolute rounded-full"
-        style={{ width: 600, height: 600, bottom: "-20%", right: "-10%", opacity: 0.05,
-          background: "radial-gradient(circle, #ffffff 0%, transparent 70%)",
-          filter: "blur(80px)" }} />
-      <div className="absolute rounded-full"
-        style={{ width: 400, height: 400, top: "30%", left: "40%", opacity: 0.03,
-          background: "radial-gradient(circle, #ffffff 0%, transparent 70%)",
-          filter: "blur(60px)" }} />
-      {/* Grid overlay */}
-      <div className="absolute inset-0" style={{
-        opacity: 0.025,
-        backgroundImage: `linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),
-                          linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)`,
-        backgroundSize: "60px 60px",
-      }} />
-    </div>
-  );
-}
-
-function Stars() {
-  const stars = useMemo(() =>
-    Array.from({ length: 120 }, (_, i) => ({
-      id: i,
-      x:  (i * 137.508) % 100,
-      y:  (i * 97.31)   % 100,
-      r:  i % 6 === 0 ? 2 : i % 3 === 0 ? 1.5 : 1,
-      op: 0.1 + (i % 9) * 0.05,
-      glow: i % 15 === 0,
-    })), []);
-
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {stars.map((s) => (
-        <div key={s.id}
-          className={`absolute rounded-full ${s.glow ? "animate-pulse" : ""}`}
-          style={{
-            left: `${s.x}%`, top: `${s.y}%`,
-            width: s.r, height: s.r,
-            opacity: s.op, background: "white",
-            boxShadow: s.glow ? `0 0 ${s.r * 3}px ${s.r}px rgba(255,255,255,0.4)` : "none",
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-/* ─── Tab pill ───────────────────────────────────────────────── */
-function Tab({ active, onClick, children }) {
-  return (
-    <button type="button" onClick={onClick}
-      className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all duration-300
-        ${active ? "text-[#09090b]" : "text-zinc-400 hover:text-zinc-200"}`}
-      style={active ? {
-        background: "#ffffff",
-        boxShadow:  "0 2px 14px rgba(255,255,255,0.16)",
-      } : {}}>
-      {children}
-    </button>
-  );
-}
+/* ─── Auth tabs ──────────────────────────────────────────────── */
+const AUTH_TABS = [
+  { id: "signin", label: "Sign In" },
+  { id: "signup", label: "Sign Up" },
+];
 
 function Divider() {
   return (
@@ -88,26 +25,6 @@ function Divider() {
       <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.07)" }} />
       <span className="text-xs text-gray-600 select-none">or continue with</span>
       <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.07)" }} />
-    </div>
-  );
-}
-
-/* ─── Brand logo ─────────────────────────────────────────────── */
-function Brand() {
-  return (
-    <div className="flex flex-col items-center mb-7">
-      <div className="mb-3 flex items-center justify-center w-12 h-12 rounded-2xl"
-        style={{
-          background: "#ffffff",
-          boxShadow:  "0 0 28px rgba(255,255,255,0.18), inset 0 1px 0 rgba(255,255,255,0.9)",
-        }}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path d="M4 4v16M20 4v16M4 12h16" stroke="#09090b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      </div>
-      <span className="text-white font-bold text-lg" style={{ letterSpacing: "-0.02em" }}>
-        HandsOn<span style={{ color: "rgba(255,255,255,0.55)" }}>Hub</span>
-      </span>
     </div>
   );
 }
@@ -125,7 +42,26 @@ export default function AuthPage() {
   const [resetEmail, setResetEmail] = useState("");
   const [fading,   setFading]   = useState(false);
 
-  if (!loading && user) return <Navigate to={getDefaultRoute(user)} replace />;
+  const redirectTarget = getDefaultRoute(user);
+
+  if (loading) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{
+          background:
+            "linear-gradient(135deg, #07061a 0%, #0d0a2e 45%, #090720 100%)",
+        }}
+      >
+        <div className="flex flex-col items-center gap-3">
+          <Spinner size={30} />
+          <p className="text-gray-600 text-sm">Loading…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (user) return <Navigate to={redirectTarget} replace />;
 
   const switchTab = (next) => {
     if (next === tab || fading) return;
@@ -157,16 +93,17 @@ export default function AuthPage() {
           <div className="absolute top-0 inset-x-8 h-px"
             style={{ background: "linear-gradient(to right, transparent, rgba(255,255,255,0.35), transparent)" }} />
 
-          <div className="px-8 py-9">
+          <div className="px-5 sm:px-8 py-7 sm:py-9">
             <Brand />
 
             {/* Tabs — only on signin/signup */}
             {!isOtp && !isForgot && !isReset && (
-              <div className="flex gap-1 p-1 rounded-xl mb-7"
-                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
-                <Tab active={tab === "signin"} onClick={() => switchTab("signin")}>Sign In</Tab>
-                <Tab active={tab === "signup"} onClick={() => switchTab("signup")}>Sign Up</Tab>
-              </div>
+              <Tabs
+                tabs={AUTH_TABS}
+                activeTab={tab}
+                onChange={switchTab}
+                variant="segmented"
+              />
             )}
 
             {/* Heading */}
@@ -207,7 +144,7 @@ export default function AuthPage() {
                   email={otpEmail}
                   onVerified={(data) => {
                     success("Email verified! Welcome to HandsOnHub 🎉");
-                    navigate(getDefaultRoute(data?.user));
+                    navigate(getDefaultRoute(data?.user), { replace: true });
                   }}
                   onBack={() => switchTab("signup")}
                   toast={{ success, error: toastError, info }}

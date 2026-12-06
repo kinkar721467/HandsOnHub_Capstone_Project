@@ -1,53 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../auth/hooks/useAuth";
-import { useNavigate } from "react-router-dom";
+import { Divider } from "./ProfileFields";
+import { AccountDangerZone, PasswordInput } from "./AccountSecurityFields";
+import { checkUsernameAvailableApi, updateUsernameApi } from "../api/profile.api";
 
-function PasswordInput({ placeholder, value, onChange }) {
-  const [show, setShow] = useState(false);
-  return (
-    <div className="relative">
-      <input
-        type={show ? "text" : "password"}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-        className="w-full px-4 pr-11 py-2.5 text-sm text-white placeholder-gray-600 rounded-xl outline-none
-                   transition-all duration-200 focus:ring-2 focus:ring-white/20"
-        style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
-      />
-      <button
-        type="button"
-        onClick={() => setShow((v) => !v)}
-        className="absolute right-3.5 top-1/2 -translate-y-1/2 transition-opacity hover:opacity-70"
-        style={{ color: "rgba(255,255,255,0.35)" }}
-      >
-        {show ? (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
-            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
-            <line x1="1" y1="1" x2="23" y2="23"/>
-          </svg>
-        ) : (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-        )}
-      </button>
-    </div>
-  );
-}
-
-function Divider() {
-  return <div style={{ height: 1, background: "rgba(255,255,255,0.06)" }} />;
-}
-
-export default function AccountSettings({ profile, setProfile, persistProfile, toast }) {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+export default function AccountSettings({ profile, setProfile, saveSections, toast }) {
+  const { user, setUser } = useAuth();
 
   const [editingUsername, setEditingUsername] = useState(false);
+  const [savingUsername, setSavingUsername] = useState(false);
+  const [savingPrivacy, setSavingPrivacy] = useState(false);
   const [usernameError, setUsernameError] = useState(false);
+  const [usernameStatus, setUsernameStatus] = useState(null);
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -55,14 +19,136 @@ export default function AccountSettings({ profile, setProfile, persistProfile, t
 
   const username = profile?.acct?.username ?? user?.username ?? "";
 
-  const handleSaveAccount = () => {
+  useEffect(() => {
+    if (!editingUsername) {
+      setUsernameStatus(null);
+      return;
+    }
+
+    const trimmed = String(username || "").trim().toLowerCase();
+    const current = String(user?.username || "").trim().toLowerCase();
+
+    if (!trimmed) {
+      setUsernameStatus(null);
+      return;
+    }
+    if (trimmed === current) {
+      setUsernameStatus({ state: "current", message: "Current username" });
+      return;
+    }
+    if (!/^[a-z0-9_]{3,20}$/.test(trimmed)) {
+      setUsernameStatus({
+        state: "invalid",
+        message: "Use 3–20 lowercase letters, numbers, or underscores.",
+      });
+      return;
+    }
+
+    let cancelled = false;
+    setUsernameStatus({ state: "checking", message: "Checking..." });
+
+    const timer = setTimeout(async () => {
+      try {
+        const { data } = await checkUsernameAvailableApi(trimmed);
+        if (cancelled) return;
+        setUsernameStatus(
+          data?.available
+            ? { state: "available", message: "Available" }
+            : { state: "taken", message: "Already taken" }
+        );
+      } catch (err) {
+        if (cancelled) return;
+        setUsernameStatus({
+          state: "invalid",
+          message: err?.response?.data?.message || "Invalid username",
+        });
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [editingUsername, username, user?.username]);
+  const privacy = profile?.privacy ?? {
+    isPublic: false,
+    showEmail: false,
+    showPhone: false,
+    showDob: false,
+    showLocation: true,
+    leaderboardOptIn: false,
+  };
+  const shareUrl = username ? `${window.location.origin}/u/${username}` : "";
+
+  const handleTogglePrivacy = async (patch) => {
+    if (savingPrivacy || !saveSections) return;
+    const prevPrivacy = privacy;
+    const nextPrivacy = { ...privacy, ...patch };
+    setProfile((prev) => ({ ...prev, privacy: nextPrivacy }));
+    setSavingPrivacy(true);
+    try {
+      const ok = await saveSections([["privacy", nextPrivacy]], null, false);
+      if (ok) {
+        toast?.success(
+          patch.isPublic !== undefined
+            ? patch.isPublic
+              ? "Public profile enabled"
+              : "Profile is now private"
+            : "Privacy updated"
+        );
+      } else {
+        setProfile((prev) => ({ ...prev, privacy: prevPrivacy }));
+      }
+    } finally {
+      setSavingPrivacy(false);
+    }
+  };
+
+  const handleCopyShareLink = async () => {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast?.success("Public profile link copied!");
+    } catch {
+      toast?.error("Could not copy link");
+    }
+  };
+
+  const handleSaveAccount = async () => {
+    if (savingUsername) return;
     if (!String(username).trim()) {
       setUsernameError(true);
       toast?.error("Fill the highlighted required fields");
       return;
     }
+    setSavingUsername(true);
+    try {
+      const { data } = await updateUsernameApi({ username: String(username).trim() });
+      setEditingUsername(false);
+      if (setUser && user) {
+        setUser({ ...user, username: data.username });
+      }
+      setProfile((prev) => ({
+        ...prev,
+        acct: { ...(prev.acct || {}), username: data.username },
+      }));
+      toast?.success("Username updated");
+    } catch (err) {
+      setUsernameError(true);
+      toast?.error(err?.response?.data?.message || "Failed to update username");
+    } finally {
+      setSavingUsername(false);
+    }
+  };
+
+  const handleCancelUsername = () => {
     setEditingUsername(false);
-    persistProfile(profile);
+    setUsernameError(false);
+    setUsernameStatus(null);
+    setProfile((prev) => ({
+      ...prev,
+      acct: { ...(prev.acct || {}), username: user?.username ?? "" },
+    }));
   };
 
   const handleUpdatePassword = () => {
@@ -78,18 +164,13 @@ export default function AccountSettings({ profile, setProfile, persistProfile, t
       toast?.error("Passwords do not match");
       return;
     }
-    setOldPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
-    toast?.success("Password updated");
+    toast?.info("Password change endpoint is not enabled yet.");
   };
 
   const handleDeleteAccount = () => {
     if (!deleteConfirm) { setDeleteConfirm(true); return; }
-    // TODO: call delete account API
-    toast?.info("Account deletion requested");
-    logout();
-    navigate("/auth");
+    setDeleteConfirm(false);
+    toast?.info("Account deletion endpoint is not enabled yet.");
   };
 
   return (
@@ -118,41 +199,176 @@ export default function AccountSettings({ profile, setProfile, persistProfile, t
                 Username <span className="text-red-400">*</span>
               </span>
               {editingUsername ? (
-                <input
-                  type="text"
-                  placeholder="Pick a unique username"
-                  value={username}
-                  onChange={(e) => {
-                    setUsernameError(false);
-                    setProfile((prev) => ({
-                      ...prev,
-                      acct: { ...prev.acct, username: e.target.value },
-                    }));
-                  }}
-                  className="w-full max-w-xs px-3 py-1.5 text-[13px] text-white placeholder-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-white/20"
-                  style={{
-                    background: "rgba(255,255,255,0.05)",
-                    border: usernameError ? "1px solid #ef4444" : "1px solid rgba(255,255,255,0.12)",
-                  }}
-                />
+                <div className="flex flex-col gap-1 w-full max-w-xs">
+                  <input
+                    type="text"
+                    placeholder="Pick a unique username"
+                    value={username}
+                    onChange={(e) => {
+                      setUsernameError(false);
+                      setProfile((prev) => ({
+                        ...prev,
+                        acct: { ...prev.acct, username: e.target.value },
+                      }));
+                    }}
+                    className="w-full px-3 py-1.5 text-[13px] text-white placeholder-gray-600 rounded-lg outline-none focus:ring-2 focus:ring-white/20"
+                    style={{
+                      background: "rgba(255,255,255,0.05)",
+                      border:
+                        usernameError ||
+                        usernameStatus?.state === "taken" ||
+                        usernameStatus?.state === "invalid"
+                          ? "1px solid #ef4444"
+                          : usernameStatus?.state === "available"
+                          ? "1px solid rgba(34,197,94,0.5)"
+                          : "1px solid rgba(255,255,255,0.12)",
+                    }}
+                  />
+                  {usernameStatus?.message && (
+                    <span
+                      className="text-[11px]"
+                      style={{
+                        color:
+                          usernameStatus.state === "available"
+                            ? "#4ade80"
+                            : usernameStatus.state === "taken" ||
+                              usernameStatus.state === "invalid"
+                            ? "#f87171"
+                            : "rgba(255,255,255,0.5)",
+                      }}
+                    >
+                      {usernameStatus.state === "available"
+                        ? "✓ Available"
+                        : usernameStatus.message}
+                    </span>
+                  )}
+                </div>
               ) : (
                 <span className="text-[13px] text-white font-medium truncate">{username || "—"}</span>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => (editingUsername ? handleSaveAccount() : setEditingUsername(true))}
-              className="text-[13px] font-medium flex-shrink-0 ml-4 transition-colors hover:text-white"
-              style={{ color: "rgba(255,255,255,0.6)" }}
-            >
-              {editingUsername ? "Save" : "Edit"}
-            </button>
+            <div className="flex items-center gap-3 flex-shrink-0 ml-4">
+              {editingUsername && (
+                <button
+                  type="button"
+                  disabled={savingUsername}
+                  onClick={handleCancelUsername}
+                  className="text-[13px] font-medium transition-colors hover:text-white disabled:opacity-50"
+                  style={{ color: "rgba(255,255,255,0.45)" }}
+                >
+                  Cancel
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={
+                  savingUsername ||
+                  (editingUsername &&
+                    ["checking", "taken", "invalid"].includes(usernameStatus?.state))
+                }
+                onClick={() => (editingUsername ? handleSaveAccount() : setEditingUsername(true))}
+                className="text-[13px] font-medium transition-colors hover:text-white disabled:opacity-50"
+                style={{ color: "rgba(255,255,255,0.6)" }}
+              >
+                {editingUsername ? (savingUsername ? "Saving..." : "Save") : "Edit"}
+              </button>
+            </div>
           </div>
           {/* Email row */}
           <div className="flex items-center px-5 py-3.5">
             <span className="text-[13px] flex-shrink-0" style={{ color: "rgba(255,255,255,0.5)", width: 90 }}>Email:</span>
             <span className="text-[13px] text-white truncate">{profile?.acct?.email || user?.email || "—"}</span>
           </div>
+        </div>
+      </div>
+
+      <Divider />
+
+      {/* ── Public Profile & Privacy ──────────────────────── */}
+      <div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 className="text-white font-semibold text-[15px]">Public Profile & Privacy</h3>
+            <p className="text-[12px] mt-0.5" style={{ color: "rgba(255,255,255,0.45)" }}>
+              Share your profile with recruiters and peers using your unique link.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={savingPrivacy}
+            onClick={() => handleTogglePrivacy({ isPublic: !privacy.isPublic })}
+            className="px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 disabled:opacity-50 cursor-pointer self-start sm:self-auto"
+            style={{
+              background: privacy.isPublic ? "rgba(34,197,94,0.16)" : "rgba(255,255,255,0.08)",
+              border: privacy.isPublic
+                ? "1px solid rgba(34,197,94,0.35)"
+                : "1px solid rgba(255,255,255,0.14)",
+              color: privacy.isPublic ? "#4ade80" : "rgba(255,255,255,0.8)",
+            }}
+          >
+            {privacy.isPublic ? "Public: ON" : "Public: OFF"}
+          </button>
+        </div>
+
+        <div
+          className="rounded-2xl p-4 flex flex-col gap-3"
+          style={{ background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.07)" }}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span className="text-xs font-mono truncate" style={{ color: "rgba(255,255,255,0.72)" }}>
+              {shareUrl || "Set a username to get your public link"}
+            </span>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                disabled={!shareUrl}
+                onClick={handleCopyShareLink}
+                className="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+                style={{
+                  color: "rgba(255,255,255,0.85)",
+                  border: "1px solid rgba(255,255,255,0.14)",
+                }}
+              >
+                Copy Link
+              </button>
+              {privacy.isPublic && shareUrl && (
+                <a
+                  href={`/u/${username}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-opacity hover:opacity-90"
+                  style={{ background: "#ffffff", color: "#09090b" }}
+                >
+                  View Profile
+                </a>
+              )}
+            </div>
+          </div>
+
+          {privacy.isPublic && (
+            <div className="flex flex-wrap gap-4 pt-2" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+              {[
+                ["showLocation", "Show location"],
+                ["showEmail", "Show email"],
+                ["showPhone", "Show phone"],
+              ].map(([key, label]) => (
+                <label
+                  key={key}
+                  className="inline-flex items-center gap-2 text-xs cursor-pointer select-none"
+                  style={{ color: "rgba(255,255,255,0.68)" }}
+                >
+                  <input
+                    type="checkbox"
+                    disabled={savingPrivacy}
+                    checked={Boolean(privacy[key])}
+                    onChange={(e) => handleTogglePrivacy({ [key]: e.target.checked })}
+                    className="w-3.5 h-3.5 rounded accent-white cursor-pointer"
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -199,39 +415,7 @@ export default function AccountSettings({ profile, setProfile, persistProfile, t
 
       <Divider />
 
-      {/* ── Delete Account ────────────────────────────────── */}
-      <div
-        className="flex items-center justify-between gap-4 px-5 py-4 rounded-2xl"
-        style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.18)" }}
-      >
-        <div>
-          <p className="text-white font-semibold text-[14px]">Delete Account</p>
-          <p className="text-[12px] mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>
-            {deleteConfirm ? "Are you sure? This action cannot be undone." : "Once you delete your account, there is no going back. Please be certain."}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={handleDeleteAccount}
-          className="flex-shrink-0 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-95"
-          style={{ background: deleteConfirm ? "#b91c1c" : "#ef4444" }}
-        >
-          {deleteConfirm ? "Confirm Delete" : "Delete Account"}
-        </button>
-      </div>
-
-      {/* ── Save button ───────────────────────────────────── */}
-      <div className="flex justify-end pt-2 pb-2">
-        <button
-          type="button"
-          onClick={handleSaveAccount}
-          className="px-6 py-2.5 rounded-xl text-sm font-semibold text-[#09090b] transition-all duration-200
-                     hover:bg-zinc-200 active:scale-95"
-          style={{ background: "#ffffff", boxShadow: "0 0 20px rgba(255,255,255,0.12)" }}
-        >
-          Save Changes
-        </button>
-      </div>
+      <AccountDangerZone deleteConfirm={deleteConfirm} onDeleteAccount={handleDeleteAccount} />
 
     </div>
   );

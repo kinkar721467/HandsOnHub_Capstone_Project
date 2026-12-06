@@ -1,13 +1,21 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../features/auth/hooks/useAuth";
 import Spinner from "../shared/components/Spinner";
 
-export function getDefaultRoute(user) {
-  return user?.role === "admin" ? "/admin" : "/dashboard";
+export function getDefaultRoute() {
+  return "/dashboard";
+}
+
+export function getRedirectTarget(from, user) {
+  if (from?.pathname && !from.pathname.startsWith("/auth")) {
+    return `${from.pathname}${from.search || ""}${from.hash || ""}`;
+  }
+  return getDefaultRoute(user);
 }
 
 export default function ProtectedRoute({ children, allowedRoles }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -27,7 +35,7 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (!user) {
-    return <Navigate to="/auth" replace />;
+    return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role || "user")) {

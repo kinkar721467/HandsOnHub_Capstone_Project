@@ -1,14 +1,15 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/hooks/useAuth";
+import NavbarUserMenu from "./NavbarUserMenu";
 
 const PAGE_TITLES = {
   "/dashboard": "Home",
   "/dashboard/overview": "Dashboard",
   "/dashboard/courses": "Courses",
-  "/dashboard/market": "Tools",
-  "/dashboard/wallet": "Job Profiles",
-  "/dashboard/history": "Interviews",
+  "/dashboard/tools": "Tools",
+  "/dashboard/job-profiles": "Job Profiles",
+  "/dashboard/interviews": "Interviews",
   "/dashboard/settings": "Settings",
   "/dashboard/profile": "Profile",
 };
@@ -37,51 +38,19 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
   const location = useLocation();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
-  const [profileOpen, setProfileOpen] = useState(false);
-  const avatarRef = useRef(null);
 
   const title = location.pathname.startsWith("/dashboard/courses/")
     ? "Course"
     : PAGE_TITLES[location.pathname] ?? "Home";
-  const initials = user?.username?.slice(0, 2).toUpperCase() ?? "??";
-
-  // Close dropdown on outside click
-  useEffect(() => {
-    const handler = (e) => {
-      if (avatarRef.current && !avatarRef.current.contains(e.target)) {
-        setProfileOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
 
   const handleLogout = async () => {
-    setProfileOpen(false);
     await logout();
     navigate("/auth");
   };
 
-  const Avatar = () =>
-    user?.avatar ? (
-      <img
-        src={user.avatar}
-        alt={user.username}
-        className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover"
-        style={{ border: "2px solid rgba(255,255,255,0.22)" }}
-      />
-    ) : (
-      <div
-        className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white text-sm font-bold"
-        style={{ background: "linear-gradient(135deg, #333, #1a1a1a)", border: "2px solid rgba(255,255,255,0.15)" }}
-      >
-        {initials}
-      </div>
-    );
-
   return (
     <header
-      className="flex items-center h-[68px] px-4 sm:px-6 flex-shrink-0 gap-3"
+      className="relative z-30 flex items-center h-[68px] px-4 sm:px-6 flex-shrink-0 gap-3"
       style={{
         background: "rgba(7,7,8,0.8)",
         backdropFilter: "blur(20px)",
@@ -155,85 +124,7 @@ export default function Navbar({ onMenuToggle, mobileOpen, sidebarOpen, onSideba
         <NotificationBell />
 
         {/* ── Avatar + dropdown ──────────────────────────── */}
-        <div className="relative" ref={avatarRef}>
-          <button
-            onClick={() => setProfileOpen((v) => !v)}
-            className="flex items-center gap-2 rounded-full transition-all duration-200 hover:opacity-85 focus:outline-none"
-          >
-            <Avatar />
-          </button>
-
-          {/* Dropdown */}
-          {profileOpen && (
-            <div
-              className="absolute right-0 top-[calc(100%+10px)] w-64 rounded-2xl py-2 z-50"
-              style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 20px 60px rgba(0,0,0,0.8)" }}
-            >
-              {/* User info */}
-              <div className="px-4 py-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-                <div className="flex items-center gap-3">
-                  <Avatar />
-                  <div className="min-w-0">
-                    <p className="text-white text-sm font-semibold truncate">{user?.username ?? "User"}</p>
-                    <p className="text-[11px] truncate" style={{ color: "rgba(255,255,255,0.4)" }}>{user?.email ?? ""}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Menu items */}
-              <div className="py-1">
-                {[
-                  {
-                    label: "Edit Profile",
-                    to: "/dashboard/profile",
-                    icon: (
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                      </svg>
-                    ),
-                  },
-                  {
-                    label: "Account Settings",
-                    to: "/dashboard/profile?tab=account",
-                    icon: (
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="3" />
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-2.59-1.21l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                      </svg>
-                    ),
-                  },
-                ].map(({ label, to, icon }) => (
-                  <button
-                    key={label}
-                    onClick={() => { setProfileOpen(false); navigate(to); }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors duration-150 hover:bg-white/5 text-left"
-                    style={{ color: "rgba(255,255,255,0.7)" }}
-                  >
-                    <span style={{ color: "rgba(255,255,255,0.4)" }}>{icon}</span>
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              <div style={{ height: 1, background: "rgba(255,255,255,0.06)", margin: "4px 0" }} />
-
-              {/* Logout */}
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors duration-150 hover:bg-red-500/10 text-left"
-                style={{ color: "rgba(239,68,68,0.8)" }}
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-                Sign out
-              </button>
-            </div>
-          )}
-        </div>
+        <NavbarUserMenu user={user} onLogout={handleLogout} />
       </div>
     </header>
   );

@@ -1,104 +1,115 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "../context/AdminContext";
-import { ADMIN_PATHS, AdminIcon } from "../components/AdminIcons";
-import AdminModal from "../components/AdminModal";
-import { formatNum } from "../data/adminData";
+import CourseCatalogGrid from "../components/course-manager/CourseCatalogGrid";
+import AdminCourseStudio from "../components/course-manager/AdminCourseStudio";
+import {
+  createAdminCourseApi,
+  deleteAdminCourseApi,
+  listAdminCoursesApi,
+  updateAdminCourseStatusApi,
+} from "../api/admin.api";
 
 export default function AdminCoursesPage() {
-  const { courses, toggleCourseStatus, createCourse } = useAdmin();
-  const [modalOpen, setModalOpen] = useState(false);
+  const { showToast } = useAdmin();
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [activeCourseId, setActiveCourseId] = useState(null);
+
+  const loadCourses = useCallback(
+    async (notify = false) => {
+      setLoading(true);
+      setError("");
+      try {
+        const { data } = await listAdminCoursesApi();
+        setCourses(Array.isArray(data?.data) ? data.data : []);
+        if (notify) showToast("Courses refreshed");
+      } catch (err) {
+        setError(err?.response?.data?.message || "Failed to load courses.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [showToast]
+  );
+
+  useEffect(() => {
+    loadCourses();
+  }, [loadCourses]);
+
+  const activeCourse = courses.find((c) => c.id === activeCourseId) || null;
+
+  const handleCreateCourse = async ({ title, category, subtitle }) => {
+    try {
+      const { data } = await createAdminCourseApi({
+        title,
+        category: category || "Electrical Engineering",
+        subtitle: subtitle || "",
+        status: "Draft",
+      });
+      const created = data?.data;
+      if (created) {
+        setCourses((prev) => [created, ...prev]);
+        setActiveCourseId(created.id);
+        showToast(`${created.title} created`);
+      }
+    } catch (err) {
+      showToast(err?.response?.data?.message || "Failed to create course.");
+    }
+  };
+
+  const handleToggleStatus = async (course) => {
+    const nextStatus = course.status === "Published" ? "Draft" : "Published";
+    try {
+      const { data } = await updateAdminCourseStatusApi(course.id, nextStatus);
+      const updated = data?.data;
+      if (updated) {
+        setCourses((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+        showToast(`${updated.title} is now ${nextStatus}`);
+      }
+    } catch (err) {
+      showToast(err?.response?.data?.message || "Failed to update status.");
+    }
+  };
+
+  const handleDeleteCourse = async (course) => {
+    if (!window.confirm(`Delete "${course.title}" and all its PDFs/progress?`)) {
+      return;
+    }
+    try {
+      await deleteAdminCourseApi(course.id);
+      setCourses((prev) => prev.filter((c) => c.id !== course.id));
+      if (activeCourseId === course.id) setActiveCourseId(null);
+      showToast(`${course.title} deleted`);
+    } catch (err) {
+      showToast(err?.response?.data?.message || "Failed to delete course.");
+    }
+  };
+
+  if (activeCourse) {
+    return (
+      <AdminCourseStudio
+        key={activeCourse.id}
+        course={activeCourse}
+        onBack={() => setActiveCourseId(null)}
+        onSaved={(updated) =>
+          setCourses((prev) => prev.map((c) => (c.id === updated.id ? updated : c)))
+        }
+        showToast={showToast}
+      />
+    );
+  }
 
   return (
-    <>
-      <div className="ph">
-        <div>
-          <h2>Courses</h2>
-          <div className="sub">Create, publish and track course performance</div>
-        </div>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => setModalOpen(true)}
-        >
-          <AdminIcon>{ADMIN_PATHS.plus}</AdminIcon>
-          New course
-        </button>
-      </div>
-
-      <div className="card">
-        <div className="tw">
-          <table>
-            <thead>
-              <tr>
-                <th>Course</th>
-                <th>Lessons</th>
-                <th>Enrolled</th>
-                <th>Completion</th>
-                <th>Status</th>
-                <th>Published</th>
-              </tr>
-            </thead>
-            <tbody>
-              {courses.map((c) => {
-                const isPub = c.status === "Published";
-                return (
-                  <tr key={c.id}>
-                    <td>
-                      <b>{c.title}</b>
-                      <br />
-                      <small className="sub">{c.category}</small>
-                    </td>
-                    <td>{c.lessons}</td>
-                    <td>{formatNum(c.enrolled)}</td>
-                    <td>
-                      <div className="bar">
-                        <div className="trk" style={{ width: 90 }}>
-                          <i style={{ width: `${c.completion}%` }} />
-                        </div>
-                        <b>{c.completion}%</b>
-                      </div>
-                    </td>
-                    <td>
-                      <span className={`pill p-${c.status}`}>{c.status}</span>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className={`sw${isPub ? " on" : ""}`}
-                        role="switch"
-                        aria-checked={isPub}
-                        aria-label="Toggle publish"
-                        onClick={() => toggleCourseStatus(c.id)}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <AdminModal
-        open={modalOpen}
-        title="New course"
-        fields={[
-          { label: "Title", placeholder: "e.g. Operating Systems Core" },
-          {
-            label: "Category",
-            options: [
-              "DSA",
-              "Web Dev",
-              "Backend",
-              "Architecture",
-              "Programming",
-              "CS Core",
-            ],
-          },
-        ]}
-        onClose={() => setModalOpen(false)}
-        onSave={([title, category]) => createCourse({ title, category })}
-      />
-    </>
+    <CourseCatalogGrid
+      courses={courses}
+      loading={loading}
+      error={error}
+      onRefresh={() => loadCourses(true)}
+      onOpenStudio={(id) => setActiveCourseId(id)}
+      onCreateCourse={handleCreateCourse}
+      onToggleStatus={handleToggleStatus}
+      onDeleteCourse={handleDeleteCourse}
+    />
   );
 }
