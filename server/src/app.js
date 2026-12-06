@@ -11,6 +11,7 @@ import leaderboardRouter from './routes/leaderboard.routes.js';
 import toolRouter from './routes/tool.routes.js';
 import courseRouter from './routes/course.routes.js';
 import jobProfileRouter from './routes/jobProfile.routes.js';
+import interviewRouter from './routes/interview.routes.js';
 import config from './config/config.js';
 import logger from './utils/logger.js';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware.js';
@@ -55,6 +56,7 @@ app.use("/api/leaderboard", leaderboardRouter);
 app.use("/api/tools", toolRouter);
 app.use("/api/courses", courseRouter);
 app.use("/api/jobs", jobProfileRouter);
+app.use("/api/interviews", interviewRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
