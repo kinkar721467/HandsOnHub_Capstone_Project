@@ -1,14 +1,23 @@
-import app from "../server/src/app.js";
-import connectDB from "../server/src/config/database.js";
+let cachedApp = null;
+let cachedConnectDB = null;
 
 export default async function handler(req, res) {
   try {
-    await connectDB();
-    return app(req, res);
+    if (!cachedApp || !cachedConnectDB) {
+      const [{ default: app }, { default: connectDB }] = await Promise.all([
+        import("../server/src/app.js"),
+        import("../server/src/config/database.js"),
+      ]);
+      cachedApp = app;
+      cachedConnectDB = connectDB;
+    }
+
+    await cachedConnectDB();
+    return cachedApp(req, res);
   } catch (err) {
     console.error("Serverless handler error:", err);
     return res.status(500).json({
-      message: err?.message || "Database connection or server initialization failed.",
+      message: err?.message || "Serverless initialization failed.",
     });
   }
 }
