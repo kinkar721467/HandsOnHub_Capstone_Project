@@ -12,10 +12,14 @@ async function connectDB() {
   }
 
   if (!cached.promise) {
-    cached.promise = mongoose.connect(config.MONGODB_URI).then((m) => {
-      console.log("Connected to DB ✅");
-      return m;
-    });
+    cached.promise = mongoose
+      .connect(config.MONGODB_URI, {
+        serverSelectionTimeoutMS: 8000,
+      })
+      .then((m) => {
+        console.log("Connected to DB ✅");
+        return m;
+      });
   }
 
   try {

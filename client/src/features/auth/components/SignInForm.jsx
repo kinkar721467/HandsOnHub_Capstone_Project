@@ -44,7 +44,13 @@ export default function SignInForm({ toast, onForgotPassword }) {
       toast?.success("Welcome back! Signed in successfully.");
       navigate(getDefaultRoute(data?.user), { replace: true });
     } catch (err) {
-      toast?.error(err.response?.data?.message || "Sign in failed. Please try again.");
+      const msg =
+        err.response?.data?.message ||
+        err.response?.data?.error?.message ||
+        (err.response?.status
+          ? `Sign in failed (HTTP ${err.response.status}).`
+          : err.message || "Sign in failed. Please try again.");
+      toast?.error(msg);
     }
   };
 
