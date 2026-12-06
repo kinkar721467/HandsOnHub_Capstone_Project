@@ -810,21 +810,29 @@ export default function LandingPage() {
             </div>
 
             <div className="team">
-              <article className="dev folder" style={{ background: "var(--yellow)", "--tab": "var(--yellow)" }}>
-                <div className="av" aria-hidden="true">
-                  KD
-                </div>
-                <div>
-                  <h3>Kinkar Dinda</h3>
-                  <p className="role">Developer</p>
-                </div>
-                <div className="links" />
-              </article>
-
-              <article className="dev folder empty">
-                <h3>Your teammate here</h3>
-                <p>Add a name, role and GitHub or LinkedIn links by copying the card above in the page source.</p>
-              </article>
+              {[
+                { initials: "KD", name: "Kinkar Dinda", role: "Developer", bg: "var(--yellow)" },
+                { initials: "SY", name: "Saurabh Yadav", role: "Developer", bg: "var(--lavender)" },
+                { initials: "AY", name: "Aditya Yadav", role: "Developer", bg: "var(--grey)" },
+                { initials: "AM", name: "Amerinder", role: "Developer", bg: "var(--yellow)" },
+                { initials: "AP", name: "Anup Pandey", role: "Developer", bg: "var(--lavender)" },
+                { initials: "JR", name: "Jay Kumar Rai", role: "Developer", bg: "var(--grey)" },
+              ].map((member) => (
+                <article
+                  key={member.name}
+                  className="dev folder"
+                  style={{ background: member.bg, "--tab": member.bg }}
+                >
+                  <div className="av" aria-hidden="true">
+                    {member.initials}
+                  </div>
+                  <div>
+                    <h3>{member.name}</h3>
+                    <p className="role">{member.role}</p>
+                  </div>
+                  <div className="links" />
+                </article>
+              ))}
             </div>
           </div>
         </section>
