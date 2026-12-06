@@ -847,10 +847,10 @@ export default function LandingPage() {
             <div className="team">
               {[
                 { initials: "KD", name: "Kinkar Dinda", role: "Developer", bg: "var(--yellow)" },
-                { initials: "SY", name: "Saurabh Yadav", role: "Developer", bg: "var(--lavender)" },
+                { initials: "SY", name: "Saurabh Yadav", role: "Developer", bg: "var(--lav)" },
                 { initials: "AY", name: "Aditya Yadav", role: "Developer", bg: "var(--grey)" },
                 { initials: "AM", name: "Amerinder", role: "Developer", bg: "var(--yellow)" },
-                { initials: "AP", name: "Anup Pandey", role: "Developer", bg: "var(--lavender)" },
+                { initials: "AP", name: "Anup Pandey", role: "Developer", bg: "var(--lav)" },
                 { initials: "JR", name: "Jay Kumar Rai", role: "Developer", bg: "var(--grey)" },
               ].map((member) => (
                 <article
