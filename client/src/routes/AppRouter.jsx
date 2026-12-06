@@ -19,9 +19,9 @@ const ToolsPage = lazy(() => import("../features/dashboard/pages/ToolsPage"));
 const EmbeddedToolWorkspace = lazy(() =>
   import("../features/dashboard/components/EmbeddedToolWorkspace")
 );
-const InterviewsPage = lazy(() => import("../features/dashboard/pages/InterviewsPage"));
 const AdminCoursesPage = lazy(() => import("../features/admin/pages/AdminCoursesPage"));
 const AdminJobsPage = lazy(() => import("../features/admin/pages/AdminJobsPage"));
+const SettingsPage = lazy(() => import("../features/settings/pages/SettingsPage"));
 
 function RouteLoader() {
   return (
@@ -33,8 +33,11 @@ function RouteLoader() {
 
 function Placeholder({ label }) {
   return (
-    <div className="flex h-full min-h-[60vh] items-center justify-center">
-      <p className="text-sm text-gray-500">{label} — coming soon</p>
+    <div className="flex h-full min-h-[60vh] items-center justify-center px-4">
+      <div className="rounded-2xl border border-[#232329] bg-[#111114] px-8 py-6 text-center">
+        <p className="text-base font-bold text-white">{label}</p>
+        <p className="mt-1 text-sm text-[#8d8d98]">Coming soon</p>
+      </div>
     </div>
   );
 }
@@ -69,11 +72,11 @@ export default function AppRouter() {
             <Route path="tools" element={<ToolsPage />} />
             <Route path="tools/:slug" element={<EmbeddedToolWorkspace />} />
             <Route path="job-profiles" element={<JobProfilesPage />} />
-            <Route path="interviews" element={<InterviewsPage />} />
+            <Route path="interviews" element={<Placeholder label="AI Mock Interviews" />} />
             <Route path="market" element={<Navigate to="/dashboard/tools" replace />} />
             <Route path="wallet" element={<Navigate to="/dashboard/job-profiles" replace />} />
             <Route path="history" element={<Navigate to="/dashboard/interviews" replace />} />
-            <Route path="settings" element={<Placeholder label="Settings" />} />
+            <Route path="settings" element={<SettingsPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="u/:username" element={<PublicProfilePage />} />
           </Route>
