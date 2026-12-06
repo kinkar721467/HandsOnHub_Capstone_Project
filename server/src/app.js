@@ -23,10 +23,34 @@ app.use(
     crossOriginResourcePolicy: { policy: "cross-origin" },
   })
 );
-app.use(cors({
-  origin: config.CLIENT_ORIGIN,
-  credentials: true,
-}));
+const allowedOrigins = new Set(
+  [
+    ...String(config.CLIENT_ORIGIN || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "",
+    process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : "",
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "",
+  ].filter(Boolean)
+);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, true);
+      }
+      if (process.env.VERCEL && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked origin: ${origin}`));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json({ limit: "8mb" }));
 app.use((req, res, next) => {
   const start = Date.now();
@@ -44,6 +68,10 @@ app.use((req, res, next) => {
   next();
 });
 app.use(cookieParser());
+
+app.get("/api/health", (req, res) => {
+  res.json({ ok: true, status: "healthy" });
+});
 
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);

@@ -2,7 +2,7 @@ import axios from "axios";
 import { getToken, setToken, clearToken } from "../utils/token";
 
 const api = axios.create({
-  baseURL:         import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  baseURL:         import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "/api" : "http://localhost:5000/api"),
   withCredentials: true,           // send httpOnly refresh cookie
   timeout:         15000,          // 15 second timeout
 });

@@ -1,9 +1,31 @@
 import mongoose from "mongoose";
 import config from "./config.js";
 
+let cached = globalThis.__mongooseConn;
+if (!cached) {
+  cached = globalThis.__mongooseConn = { conn: null, promise: null };
+}
+
 async function connectDB() {
-  await mongoose.connect(config.MONGODB_URI);
-  console.log("Connected to DB ✅");
+  if (cached.conn && mongoose.connection.readyState === 1) {
+    return cached.conn;
+  }
+
+  if (!cached.promise) {
+    cached.promise = mongoose.connect(config.MONGODB_URI).then((m) => {
+      console.log("Connected to DB ✅");
+      return m;
+    });
+  }
+
+  try {
+    cached.conn = await cached.promise;
+  } catch (err) {
+    cached.promise = null;
+    throw err;
+  }
+
+  return cached.conn;
 }
 
 export default connectDB;
