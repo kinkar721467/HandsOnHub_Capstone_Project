@@ -297,7 +297,7 @@ function extractName(headerLines) {
   for (const line of headerLines.slice(0, 6)) {
     const clean = line.replace(/[|•·]/g, " ").trim();
     if (!clean || clean.length > 48) continue;
-    if (/@|http|www\.|\.com|\+?\d[\d\s\-]{6,}|linkedin|github/i.test(clean)) continue;
+    if (/@|http|www\.|\.com|\+?\d[\d\s-]{6,}|linkedin|github/i.test(clean)) continue;
     const words = clean.split(/\s+/).filter(Boolean);
     if (words.length >= 2 && words.length <= 4 && words.every((w) => /^[A-Za-z.\-']+$/.test(w))) {
       return words.join(" ");
@@ -339,7 +339,7 @@ function extractEducation(eduLines = []) {
         .trim();
     }
 
-    const cgpaMatch = line.match(/\b(?:cgpa|gpa)\s*[:\-]?\s*(\d+(?:\.\d+)?)(?:\s*\/\s*10)?/i);
+    const cgpaMatch = line.match(/\b(?:cgpa|gpa)\s*[:-]?\s*(\d+(?:\.\d+)?)(?:\s*\/\s*10)?/i);
     if (cgpaMatch) {
       current.scType = "CGPA";
       current.score = cgpaMatch[1];

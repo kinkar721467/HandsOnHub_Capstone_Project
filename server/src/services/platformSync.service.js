@@ -21,7 +21,7 @@ async function persistSyncedPlatform(userId, fetched) {
     .findOneAndUpdate(
       { userId },
       { $setOnInsert: { userId, schemaVersion: 2 } },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     )
     .lean();
 
@@ -179,7 +179,7 @@ export async function createPlatformChallenge(userId, platform, rawHandle) {
         [`platformChallenges.${key}`]: { handle, code, expiresAt },
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
   );
 
   return {

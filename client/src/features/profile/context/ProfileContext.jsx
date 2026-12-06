@@ -66,7 +66,9 @@ export function ProfileProvider({ children }) {
   const { user } = useAuth();
   const userId = user?.id ? String(user.id) : null;
   const userRef = useRef(user);
-  userRef.current = user;
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
   const lastUserIdRef = useRef(null);
 
   const [profile, setProfileState] = useState(() => normalizeServerProfile(null, user));

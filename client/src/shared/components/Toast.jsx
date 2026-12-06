@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useEffect } from "react";
 
 /* ── Single toast ──────────────────────────────────────────────── */
 function Toast({ id, type, message, onClose }) {

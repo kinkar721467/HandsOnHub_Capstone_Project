@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { initials } from "../data/adminData";
 import { useAdminUsers } from "../hooks/useAdminUsers";
 import { useAdminCatalog } from "../hooks/useAdminCatalog";
@@ -11,11 +11,13 @@ export function AdminProvider({ children }) {
   const [toastMsg, setToastMsg] = useState("");
   const [toastOn, setToastOn] = useState(false);
 
+  const toastTimerRef = useRef(null);
+
   const showToast = useCallback((msg) => {
     setToastMsg(msg);
     setToastOn(true);
-    window.clearTimeout(showToast._t);
-    showToast._t = window.setTimeout(() => setToastOn(false), 2400);
+    window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastOn(false), 2400);
   }, []);
 
   const {

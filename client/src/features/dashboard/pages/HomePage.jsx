@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BASE_USER, Icon, PATHS } from "../data/homeData";
 import { useHomeState } from "../hooks/useHomeState";
@@ -39,13 +40,17 @@ export default function HomePage() {
     dismissCvBanner,
   } = useHomeState();
 
-  const hr = new Date().getHours();
-  const greeting =
-    hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
-  const dateLabel = new Date().toLocaleDateString("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
+  const [{ greeting, dateLabel }] = useState(() => {
+    const now = new Date();
+    const hr = now.getHours();
+    return {
+      greeting: hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening",
+      dateLabel: now.toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }),
+    };
   });
 
   const doneCount = tasks.filter((t) => t[1]).length;

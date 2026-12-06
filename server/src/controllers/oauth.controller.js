@@ -70,7 +70,7 @@ export async function oauthLogin(req, res, next) {
             // Keep provider as "local" — they registered with email/pass first
             // but we allow OAuth too. Provider stays "local" so they can still login with password.
           },
-          { new: true }
+          { returnDocument: "after" }
         );
       } else {
         // OAuth account — update avatar if changed
@@ -78,7 +78,7 @@ export async function oauthLogin(req, res, next) {
           user = await userModel.findByIdAndUpdate(
             user._id,
             { verified: true, avatar: user.avatar || picture || null },
-            { new: true }
+            { returnDocument: "after" }
           );
         }
       }
@@ -111,7 +111,7 @@ export async function oauthLogin(req, res, next) {
       user = await userModel.findByIdAndUpdate(
         user._id,
         { role: "admin" },
-        { new: true }
+        { returnDocument: "after" }
       );
     }
 

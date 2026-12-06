@@ -72,7 +72,6 @@ export default function AuthPage() {
   const isOtp    = tab === "otp";
   const isForgot = tab === "forgot";
   const isReset  = tab === "reset";
-  const isOauth  = tab === "signin" || tab === "signup";
 
   return (
     <>

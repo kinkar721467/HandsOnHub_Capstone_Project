@@ -59,7 +59,7 @@ export async function ensureUserProfile(userId) {
     .findOneAndUpdate(
       { userId },
       { $setOnInsert: { userId, schemaVersion: 2 } },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     )
     .lean();
 }
@@ -191,7 +191,7 @@ export async function updateOwnUsername(userId, rawUsername) {
         $set: { username: normalized, usernameLastChangedAt: new Date() },
         $inc: { usernameChangesCount: 1 },
       },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     )
     .select("username usernameChangesCount");
 
@@ -252,7 +252,7 @@ export async function updateProfileSection(userId, sectionName, payload) {
     .findOneAndUpdate(
       { userId },
       { $set: setFields },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     )
     .lean();
 
@@ -289,7 +289,7 @@ export async function uploadUserAvatar(userId, fileData) {
         },
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
   );
 
   await userModel.findByIdAndUpdate(userId, {
@@ -387,7 +387,7 @@ export async function uploadUserCvFile(userId, { fileName, fileData }) {
           },
         },
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     )
     .lean();
 

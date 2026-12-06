@@ -104,7 +104,7 @@ export async function upsertProfileController(req, res, next) {
             platforms: sanitized.plat,
           },
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
       )
       .lean();
 

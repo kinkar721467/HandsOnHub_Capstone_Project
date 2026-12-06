@@ -11,7 +11,7 @@ import { getNavItems } from "../../../shared/layouts/navConfig";
      mobileOpen  — mobile drawer open/closed
      onMobileClose — close mobile drawer
 ───────────────────────────────────────────────────────────────── */
-export default function Sidebar({ items, open, onToggle, mobileOpen, onMobileClose }) {
+export default function Sidebar({ items, open, onToggle: _onToggle, mobileOpen, onMobileClose }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const navItems = items ?? getNavItems("dashboard", user?.role || "user");

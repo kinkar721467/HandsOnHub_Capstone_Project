@@ -14,6 +14,7 @@ import AdminUsersPage from "../features/admin/pages/AdminUsersPage";
 import AdminToolsPage from "../features/admin/pages/AdminToolsPage";
 import ProtectedRoute from "./ProtectedRoute";
 
+const LandingPage = lazy(() => import("../features/landing/pages/LandingPage"));
 const CourseDetailPage = lazy(() => import("../features/dashboard/pages/CourseDetailPage"));
 const ToolsPage = lazy(() => import("../features/dashboard/pages/ToolsPage"));
 const EmbeddedToolWorkspace = lazy(() =>
@@ -52,6 +53,7 @@ export default function AppRouter() {
     <BrowserRouter>
       <Suspense fallback={<RouteLoader />}>
         <Routes>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route element={<PublicProfileLayout />}>
             <Route path="/u/:username" element={<PublicProfilePage />} />

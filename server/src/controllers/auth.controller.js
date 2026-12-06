@@ -194,7 +194,7 @@ export async function verifyEmail(req, res, next) {
     const user = await userModel.findByIdAndUpdate(
       otpDoc.user,
       { verified: true },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     await otpModel.deleteMany({ user: otpDoc.user });

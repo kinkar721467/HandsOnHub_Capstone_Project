@@ -45,13 +45,15 @@ export function CalendarIcon() {
   );
 }
 
+const DEFAULT_MAX_YEAR = new Date().getFullYear();
+
 export function DatePicker({
   value = "",
   onChange,
   placeholder = "Select date",
   error = false,
   minYear = 1950,
-  maxYear = new Date().getFullYear(),
+  maxYear = DEFAULT_MAX_YEAR,
 }) {
   const wrapRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -59,7 +61,7 @@ export function DatePicker({
   const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value)
     ? value.split("-").map(Number)
     : null;
-  const now = new Date();
+  const [now] = useState(() => new Date());
   const [viewYear, setViewYear] = useState(parsed?.[0] ?? 2002);
   const [viewMonth, setViewMonth] = useState((parsed?.[1] ?? 1) - 1);
 

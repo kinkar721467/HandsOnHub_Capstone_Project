@@ -1,5 +1,4 @@
 import { useCallback, useState } from "react";
-import { INITIAL_COURSES } from "../../dashboard/data/coursesListData";
 import { TOOLS } from "../../dashboard/data/toolsData";
 
 const COURSES_KEY = "hoh-admin-courses";
@@ -27,10 +26,7 @@ function saveStored(key, value) {
 }
 
 function mapInitialCourses() {
-  return INITIAL_COURSES.map((c) => ({
-    ...c,
-    status: c.ex ? "Draft" : "Published",
-  }));
+  return [];
 }
 
 export function useAdminCatalog(showToast) {

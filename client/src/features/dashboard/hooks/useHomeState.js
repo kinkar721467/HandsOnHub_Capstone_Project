@@ -72,7 +72,7 @@ export function useHomeState() {
     []
   );
 
-  const triggerNextMsg = () => {
+  const triggerNextMsg = useCallback(() => {
     setFading(true);
     setTimeout(() => {
       setMsgIdx((i) => {
@@ -83,14 +83,14 @@ export function useHomeState() {
       });
       setFading(false);
     }, 350);
-  };
+  }, [messages.length]);
 
   useEffect(() => {
     const id = setInterval(() => {
       if (!document.hidden) triggerNextMsg();
     }, 5000);
     return () => clearInterval(id);
-  }, [messages.length]);
+  }, [triggerNextMsg]);
 
   const updateTasks = (updater) => {
     setTasks((prev) => {

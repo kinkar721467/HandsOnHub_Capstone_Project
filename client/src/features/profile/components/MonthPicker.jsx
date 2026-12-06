@@ -16,7 +16,7 @@ export function MonthPicker({
   const parsed = /^\d{4}-\d{2}$/.test(value)
     ? value.split("-").map(Number)
     : null;
-  const [viewYear, setViewYear] = useState(parsed?.[0] ?? new Date().getFullYear());
+  const [viewYear, setViewYear] = useState(() => parsed?.[0] ?? new Date().getFullYear());
 
   useEffect(() => {
     if (/^\d{4}-\d{2}$/.test(value)) {
